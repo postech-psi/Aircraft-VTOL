@@ -107,6 +107,27 @@ below 5 or 10 m, which covers this whole 2 m hover.
   `emergency_descent`, the v1.17 launch file). That is after these flights, so the current copy
   is not exactly what flew. `home/safety-backup.*` holds the earlier versions.
 
+## Fix applied 2026-12-02 (built, not flashed)
+
+`psi_apply_pusher_pitch()` (vtol_type.cpp), called from `update_psi_mc_assist()` (standard.cpp):
+the pitch now gives up only the nose-down tilt that the pusher's *actual* throttle replaces. With
+the pusher off or inhibited, the vehicle tilts like a normal quad. Stock (non-PSI) behaviour is
+unchanged.
+
+- Built on the Jetson: `~/px4_firmware_backup/PSI_PX4_1.17_V6C_pitchfix_20261202.px4` (flash 99.31 %)
+- Originals: `~/px4_patch_backup_20261202/` (sources and the previous `.px4`)
+- Not tested in SITL or on the vehicle
+
+## Regression in the 2026-12-02 Jetson update
+
+Before today, `q_setpoint_mux.py` and `q_safety.py` used `/fmu/out/vehicle_status_v1` and
+`vehicle_local_position_v1`. Today's update changed them back to the unversioned names. They now
+work **only** when started through `px4_v117_missions.launch.py`, which remaps the names. If the
+old `q_mission_system.launch.py` is started directly:
+
+- the mux never sees a fresh position, so it stops streaming setpoints and PX4 leaves offboard;
+- `q_safety` never sees the vehicle armed, so its tilt and rate monitor is off.
+
 ## Before the next flight
 
 1. **Firmware:** never clamp pitch unless the pusher is actually allowed and not inhibited. For a
