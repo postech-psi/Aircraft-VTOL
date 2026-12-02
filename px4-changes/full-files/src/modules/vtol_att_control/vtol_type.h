@@ -218,6 +218,12 @@ public:
 	 */
 	float pusher_assist();
 
+	/**
+	 * PSI MC-only: remove from the attitude setpoint only the nose-down pitch that the given
+	 * pusher throttle replaces. With no pusher throttle the setpoint is left as the MC one.
+	 */
+	void psi_apply_pusher_pitch(float pusher_throttle);
+
 	virtual void blendThrottleAfterFrontTransition(float scale) {};
 
 	mode get_mode() {return _common_vtol_mode;}

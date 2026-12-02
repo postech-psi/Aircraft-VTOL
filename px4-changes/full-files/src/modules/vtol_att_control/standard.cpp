@@ -356,6 +356,10 @@ void Standard::update_psi_mc_assist(float raw_target)
 
 	_psi_last_pusher_update = now;
 
+	// Pitch gives up only the nose-down tilt that this pusher throttle replaces. When the pusher
+	// is inhibited (0), the vehicle keeps full multicopter pitch authority.
+	psi_apply_pusher_pitch(_pusher_throttle);
+
 	if (_pusher_throttle > 0.02f) {
 		_psi_assist_seen = true;
 	}

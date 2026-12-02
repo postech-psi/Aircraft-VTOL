@@ -554,6 +554,14 @@ float VtolType::pusher_assist()
 		// limit forward actuation to [0, 0.9]
 		forward_thrust = math::constrain(forward_thrust, 0.0f, 0.9f);
 
+		// PSI MC-only: leave the attitude setpoint alone here. The pusher can still be inhibited
+		// or slew-limited after this, and clamping the pitch for thrust it never gets removes all
+		// forward authority (2026-11-30 flights). Standard::update_psi_mc_assist() calls
+		// psi_apply_pusher_pitch() with the throttle the pusher actually gets.
+		if (psi_mc_only) {
+			return pusher_allowed ? forward_thrust : 0.0f;
+		}
+
 		// Set the pitch to 0 if the pitch limit is negative (pitch down), but allow a positive (pitch up) pitch.
 		// This can be used for tiltrotor to make them hover with a positive angle of attack
 		const float pitch_new = pitch_setpoint_min > 0.f ? pitch_setpoint_min : 0.f;
@@ -578,6 +586,48 @@ float VtolType::pusher_assist()
 
 	return pusher_allowed ? forward_thrust : 0.0f;
 
+}
+
+void VtolType::psi_apply_pusher_pitch(float pusher_throttle)
+{
+	const float scale = _param_vt_fwd_thrust_sc.get();
+
+	if (!(pusher_throttle > 0.0f) || scale < FLT_EPSILON) {
+		return; // no pusher thrust: fly the multicopter attitude setpoint unchanged
+	}
+
+	const Eulerf euler(Quatf(_v_att->q));
+	const Eulerf euler_sp(Quatf(_v_att_sp->q_d));
+	const Dcmf R_sp(Quatf(_v_att_sp->q_d));
+
+	// desired body z axis in the heading frame, as in pusher_assist()
+	Vector3f body_z_sp(R_sp(0, 2), R_sp(1, 2), R_sp(2, 2));
+	body_z_sp = Dcmf(Eulerf(0.0f, 0.0f, -euler(2))) * body_z_sp;
+	body_z_sp.normalize();
+
+	const float pitch_setpoint = atan2f(body_z_sp(0), body_z_sp(2));
+
+	if (pitch_setpoint >= 0.0f) {
+		return; // nose up or level: the pusher replaces nothing
+	}
+
+	// pusher_assist() asks for throttle = -sin(pitch) * scale. Give back to the pitch whatever
+	// part of that forward force the pusher is not producing.
+	const float sin_pitch = math::constrain(sinf(pitch_setpoint) + pusher_throttle / scale, -1.0f, 0.0f);
+	const float pitch_new = asinf(sin_pitch);
+	const float roll_new = -asinf(body_z_sp(1));
+
+	const Dcmf R_tmp = Eulerf(roll_new, pitch_new, 0.0f);
+	Vector3f tilt_new(R_tmp(0, 2), R_tmp(1, 2), R_tmp(2, 2));
+
+	const float yaw_error = wrap_pi(euler_sp(2) - euler(2));
+	tilt_new = Dcmf(Eulerf(0.0f, 0.0f, -yaw_error)) * tilt_new;
+
+	const float pitch_body = atan2f(tilt_new(0), tilt_new(2));
+	const float roll_body = -asinf(tilt_new(1));
+
+	const Quatf q_sp(Eulerf(roll_body, pitch_body, euler_sp(2)));
+	q_sp.copyTo(_v_att_sp->q_d);
 }
 
 float VtolType::getFrontTransitionTimeFactor() const
