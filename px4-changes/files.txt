@@ -1,0 +1,13 @@
+msg/CMakeLists.txt
+src/modules/flight_mode_manager/tasks/Auto/FlightTaskAuto.cpp
+src/modules/flight_mode_manager/tasks/Auto/FlightTaskAuto.hpp
+src/modules/logger/logged_topics.cpp
+src/modules/vtol_att_control/standard.cpp
+src/modules/vtol_att_control/standard.h
+src/modules/vtol_att_control/vtol_att_control_main.cpp
+src/modules/vtol_att_control/vtol_att_control_main.h
+src/modules/vtol_att_control/vtol_att_control_params.c
+src/modules/vtol_att_control/vtol_type.cpp
+ROMFS/px4fmu_common/init.d-posix/airframes/4004_gz_standard_vtol
+src/modules/mc_pos_control/multicopter_position_control_params.c
+src/modules/mc_pos_control/multicopter_position_control_gain_params.c

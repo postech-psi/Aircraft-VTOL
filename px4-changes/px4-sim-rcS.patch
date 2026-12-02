@@ -1,0 +1,25 @@
+diff --git a/ROMFS/px4fmu_common/init.d-posix/rcS b/ROMFS/px4fmu_common/init.d-posix/rcS
+index 86d86e24e7..e275cc0c1d 100644
+--- a/ROMFS/px4fmu_common/init.d-posix/rcS
++++ b/ROMFS/px4fmu_common/init.d-posix/rcS
+@@ -323,7 +323,7 @@ then
+ 	uxrce_dds_port="$PX4_UXRCE_DDS_PORT"
+ fi
+ 
+-uxrce_dds_client start -t udp -p $uxrce_dds_port $uxrce_dds_ns
++uxrce_dds_client start -t udp -h microxrce-agent -p $uxrce_dds_port $uxrce_dds_ns
+ 
+ if param greater -s ZENOH_ENABLE 0
+ then
+@@ -375,3 +375,11 @@ fi
+ 
+ mavlink boot_complete
+ replay trystart
++
++
++# >>> AUTO_QGC_MAVLINK_START
++if [ -n "$QGC_IP" ]; then
++    echo "[INFO] Starting extra MAVLink route to QGC at $QGC_IP:14550"
++    mavlink start -x -u 14558 -r 400000 -t $QGC_IP -o 14550
++fi
++# <<< AUTO_QGC_MAVLINK_END
