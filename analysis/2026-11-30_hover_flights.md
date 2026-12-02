@@ -128,6 +128,11 @@ old `q_mission_system.launch.py` is started directly:
 - the mux never sees a fresh position, so it stops streaming setpoints and PX4 leaves offboard;
 - `q_safety` never sees the vehicle armed, so its tilt and rate monitor is off.
 
+**Fixed 2026-12-03:** both nodes now use the `_v1` names directly. Uploaded to the Jetson and
+`install_v117` rebuilt in `ros2-vision`. Originals in `~/topic_v1_backup_20261203/`. The old
+`install` build already used `_v1` and was not touched. Not yet tested with the Pixhawk connected.
+`setpoint_mux.py` and `safety.py` (non-q, general mission) still use the unversioned names.
+
 ## Before the next flight
 
 1. **Firmware:** never clamp pitch unless the pusher is actually allowed and not inhibited. For a
