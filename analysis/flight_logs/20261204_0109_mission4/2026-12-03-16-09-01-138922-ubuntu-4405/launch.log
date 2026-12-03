@@ -1,0 +1,49 @@
+1796314141.1410742 [INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-03-16-09-01-138922-ubuntu-4405
+1796314141.1414025 [INFO] [launch]: Default logging verbosity is set to INFO
+1796314141.2054460 [INFO] [launch.user]: 미션 4 / 기체 모델 SIM_UNVALIDATED_reality_vtol_1119_4p4kg / DTC 미사용: 천이 없는 MC 미션
+1796314141.2162025 [INFO] [launch.user]: 비행 기록: /workspace/ros2/flight_bags/m4_20261204_010901
+1796314141.2233624 [INFO] [safety-1]: process started with pid [4406]
+1796314141.2237709 [INFO] [setpoint_mux-2]: process started with pid [4408]
+1796314141.2239451 [INFO] [mission4_mc_pusher-3]: process started with pid [4410]
+1796314141.2240944 [INFO] [ros2-4]: process started with pid [4412]
+1796314141.7659299 [ros2-4] stdin is not a terminal device. Keyboard handling disabled.[INFO] [1796314141.765266651] [rosbag2_recorder]: Press SPACE for pausing/resuming
+1796314141.7691829 [ros2-4] [INFO] [1796314141.768683688] [rosbag2_storage]: Opened database '/workspace/ros2/flight_bags/m4_20261204_010901/m4_20261204_010901_0.db3' for READ_WRITE.
+1796314141.7717073 [ros2-4] [INFO] [1796314141.770879726] [rosbag2_recorder]: Listening for topics...
+1796314141.7755075 [ros2-4] [INFO] [1796314141.774206776] [rosbag2_recorder]: Subscribed to topic '/mission/integrated_start'
+1796314141.7758331 [ros2-4] [INFO] [1796314141.774429823] [rosbag2_recorder]: Recording...
+1796314141.7808809 [ros2-4] [INFO] [1796314141.779868173] [rosbag2_recorder]: Event publisher thread: Starting
+1796314141.9015124 [ros2-4] [INFO] [1796314141.900912222] [rosbag2_recorder]: Subscribed to topic '/fmu/out/vehicle_local_position_v1'
+1796314141.9052989 [ros2-4] [INFO] [1796314141.904765592] [rosbag2_recorder]: Subscribed to topic '/fmu/out/vehicle_gps_position'
+1796314141.9091015 [ros2-4] [INFO] [1796314141.907786297] [rosbag2_recorder]: Subscribed to topic '/fmu/out/vehicle_command_ack'
+1796314141.9115331 [ros2-4] [INFO] [1796314141.910684821] [rosbag2_recorder]: Subscribed to topic '/fmu/in/trajectory_setpoint'
+1796314141.9141634 [ros2-4] [INFO] [1796314141.913079937] [rosbag2_recorder]: Subscribed to topic '/mission/state'
+1796314141.9170749 [ros2-4] [INFO] [1796314141.915480334] [rosbag2_recorder]: Subscribed to topic '/fmu/out/vehicle_attitude'
+1796314141.9199457 [ros2-4] [INFO] [1796314141.917546672] [rosbag2_recorder]: Subscribed to topic '/setpoint_mux/source'
+1796314141.9205942 [ros2-4] [INFO] [1796314141.920022207] [rosbag2_recorder]: Subscribed to topic '/mission4/status'
+1796314141.9230745 [ros2-4] [INFO] [1796314141.922789015] [rosbag2_recorder]: Subscribed to topic '/fmu/in/vehicle_command'
+1796314141.9254434 [ros2-4] [INFO] [1796314141.925138754] [rosbag2_recorder]: Subscribed to topic '/fmu/out/debug_array'
+1796314141.9282691 [ros2-4] [INFO] [1796314141.927383593] [rosbag2_recorder]: Subscribed to topic '/fmu/out/vtol_vehicle_status'
+1796314141.9303293 [ros2-4] [INFO] [1796314141.929398889] [rosbag2_recorder]: Subscribed to topic '/generator_tracking/trajectory_setpoint'
+1796314141.9326954 [ros2-4] [INFO] [1796314141.931842071] [rosbag2_recorder]: Subscribed to topic '/fmu/out/wind'
+1796314141.9347415 [ros2-4] [INFO] [1796314141.934272677] [rosbag2_recorder]: Subscribed to topic '/fmu/out/battery_status_v1'
+1796314141.9385297 [ros2-4] [INFO] [1796314141.937453674] [rosbag2_recorder]: Subscribed to topic '/fmu/out/vehicle_status_v1'
+1796314141.9442530 [ros2-4] [INFO] [1796314141.940482443] [rosbag2_recorder]: Subscribed to topic '/fmu/in/offboard_control_mode'
+1796314141.9447320 [ros2-4] [INFO] [1796314141.943547436] [rosbag2_recorder]: Subscribed to topic '/fmu/out/airspeed_validated_v1'
+1796314141.9471557 [ros2-4] [INFO] [1796314141.946330853] [rosbag2_recorder]: Subscribed to topic '/fmu/out/failsafe_flags'
+1796314141.9508343 [ros2-4] [INFO] [1796314141.948921623] [rosbag2_recorder]: Subscribed to topic '/fmu/out/vehicle_control_mode'
+1796314141.9524562 [ros2-4] [INFO] [1796314141.951624078] [rosbag2_recorder]: Subscribed to topic '/fmu/out/vehicle_land_detected'
+1796314142.0593495 [ros2-4] [INFO] [1796314142.058694434] [rosbag2_recorder]: Subscribed to topic '/safety/ready'
+1796314142.0621481 [ros2-4] [INFO] [1796314142.061720578] [rosbag2_recorder]: Subscribed to topic '/mission/abort'
+1796314142.0645084 [ros2-4] [INFO] [1796314142.064147856] [rosbag2_recorder]: Subscribed to topic '/safety_monitor/status'
+1796314200.1091433 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1796314200.1163259 [INFO] [ros2-4]: sending signal 'SIGINT' to process[ros2-4]
+1796314200.1181223 [INFO] [mission4_mc_pusher-3]: sending signal 'SIGINT' to process[mission4_mc_pusher-3]
+1796314200.1192551 [INFO] [setpoint_mux-2]: sending signal 'SIGINT' to process[setpoint_mux-2]
+1796314200.1215515 [INFO] [safety-1]: sending signal 'SIGINT' to process[safety-1]
+1796314200.1536074 [ros2-4] [INFO] [1796314200.152875962] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+1796314200.1586487 [ros2-4] [INFO] [1796314200.157911230] [rosbag2_recorder]: Event publisher thread: Exiting
+1796314200.1617320 [ros2-4] [INFO] [1796314200.158100164] [rosbag2_recorder]: Recording stopped
+1796314200.4131649 [INFO] [ros2-4]: process has finished cleanly [pid 4412]
+1796314200.4240320 [INFO] [mission4_mc_pusher-3]: process has finished cleanly [pid 4410]
+1796314200.4305089 [INFO] [setpoint_mux-2]: process has finished cleanly [pid 4408]
+1796314200.4810503 [INFO] [safety-1]: process has finished cleanly [pid 4406]

@@ -1,0 +1,20 @@
+[INFO] [1796314141.936848023] [mission4_mc_pusher]: Mission 4 (MC + pusher assist) ready: steps [3.0, 5.0, 7.0] m/s, holds [3.0, 3.0, 2.0] s, brake 1.5 m/s², 5.0 m, max 100 m
+[INFO] [1796314141.938162657] [mission4_mc_pusher]: Pusher assist needs VT_PSI_MC_ONLY=1 and VT_FWD_THRUST_EN on the Pixhawk; otherwise this flies as a plain multicopter.
+[INFO] [1796314148.309819042] [mission4_mc_pusher]: START: heading 36.7 deg
+[INFO] [1796314148.311746144] [mission4_mc_pusher]: phase PRESTREAM
+[INFO] [1796314149.902096958] [mission4_mc_pusher]: phase TAKEOFF
+[INFO] [1796314159.297417133] [mission4_mc_pusher]: phase HOVER
+[INFO] [1796314162.346717975] [mission4_mc_pusher]: forward step 1: 3.0 m/s
+[INFO] [1796314162.348073442] [mission4_mc_pusher]: phase FORWARD
+[INFO] [1796314168.797588834] [mission4_mc_pusher]: step 3.0 m/s held: actual 3.76 m/s at 13.6 m
+[INFO] [1796314168.799214263] [mission4_mc_pusher]: forward step 2: 5.0 m/s
+[INFO] [1796314173.747561147] [mission4_mc_pusher]: step 5.0 m/s held: actual 5.38 m/s at 36.8 m
+[INFO] [1796314173.748876869] [mission4_mc_pusher]: forward step 3: 7.0 m/s
+[INFO] [1796314177.746936005] [mission4_mc_pusher]: step 7.0 m/s held: actual 7.54 m/s at 62.5 m
+[INFO] [1796314177.748245967] [mission4_mc_pusher]: last step held: keeping 7.0 m/s until the distance limit
+[INFO] [1796314179.897109670] [mission4_mc_pusher]: distance limit: braking at 78.3 m, step 7.0 m/s, actual 7.10 m/s
+[INFO] [1796314179.898771323] [mission4_mc_pusher]: phase BRAKE
+[INFO] [1796314184.597237214] [mission4_mc_pusher]: phase SETTLE
+[INFO] [1796314186.947899765] [mission4_mc_pusher]: phase LAND
+[INFO] [1796314200.096619734] [mission4_mc_pusher]: landed and disarmed
+[INFO] [1796314200.098278540] [mission4_mc_pusher]: phase MISSION_DONE

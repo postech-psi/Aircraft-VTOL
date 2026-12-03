@@ -1,0 +1,5 @@
+[INFO] [1796314142.052174738] [safety]: Safety monitor started: VTOL G/corridor monitoring and MC return-home landing enabled; PX4 retains motor blending and auto-disarm.
+[WARN] [1796314149.866365160] [safety]: PX4 accepted ARM_DISARM command.
+[WARN] [1796314149.869897721] [safety]: Emergency ground reference captured at ARM: ground_z_ned=3.287
+[INFO] [1796314149.871320006] [safety]: Vehicle armed. Safety monitoring grace period started.
+[WARN] [1796314187.025987540] [safety]: PX4 accepted NAV_LAND command.

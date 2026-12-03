@@ -1,0 +1,3 @@
+[INFO] [1796314141.960528937] [setpoint_mux]: Setpoint Mux started.
+[INFO] [1796314141.961555850] [setpoint_mux]: PX4 receives trajectory_setpoint only from setpoint_mux.
+[INFO] [1796314148.347304559] [setpoint_mux]: Mux source changed: HOLD -> GENERATOR
