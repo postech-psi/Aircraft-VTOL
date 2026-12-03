@@ -1,0 +1,5 @@
+[INFO] [1796309793.174016892] [mission_start_router]: Mission selector listening on /mission/start
+[INFO] [1796309793.174885612] [mission_start_router]: Missions: 4 (MC + pusher assist), 4 DTC, 5, 6, SJ1, SJ1 LEGACY, FW MISSION
+[INFO] [1796310660.649781420] [mission_start_router]: 4 선택: 실기체 준비 중
+[INFO] [1796310666.108654452] [mission_start_router]: 4 시작 명령 전달
+[INFO] [1796310782.508164292] [mission_start_router]: 착지 및 무장 해제 확인

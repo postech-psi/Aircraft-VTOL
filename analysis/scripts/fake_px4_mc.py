@@ -14,7 +14,7 @@ import numpy as np
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
-from px4_msgs.msg import (OffboardControlMode, SensorCombined, TrajectorySetpoint, VehicleAttitude,
+from px4_msgs.msg import (DebugArray, OffboardControlMode, SensorCombined, TrajectorySetpoint, VehicleAttitude,
                           VehicleCommand, VehicleCommandAck, VehicleLandDetected,
                           VehicleLocalPosition, VehicleStatus)
 
@@ -50,7 +50,9 @@ class FakePx4(Node):
         self.pubs = {name: self.create_publisher(cls, '/fmu/out/' + name, pub) for name, cls in (
             ('vehicle_local_position', VehicleLocalPosition), ('vehicle_status', VehicleStatus),
             ('vehicle_attitude', VehicleAttitude), ('vehicle_land_detected', VehicleLandDetected),
-            ('sensor_combined', SensorCombined), ('vehicle_command_ack', VehicleCommandAck))}
+            ('sensor_combined', SensorCombined), ('vehicle_command_ack', VehicleCommandAck),
+            ('debug_array', DebugArray))}
+        self.tick = 0
         # PX4 1.17 publishes these two with a _v1 suffix; publish both names.
         self.v1 = {name: self.create_publisher(cls, '/fmu/out/' + name + '_v1', pub) for name, cls in (
             ('vehicle_local_position', VehicleLocalPosition), ('vehicle_status', VehicleStatus))}
@@ -159,6 +161,13 @@ class FakePx4(Node):
             v_z_valid=True, x=float(self.p[0]), y=float(self.p[1]), z=float(self.p[2]),
             vx=float(self.v[0]), vy=float(self.v[1]), vz=float(self.v[2]),
             heading=float(self.yaw), heading_good_for_control=True, ref_timestamp=1))
+        self.tick += 1
+        if self.tick % 5 == 0:  # DTC status (id 38101) at 10 Hz: pusher, lift, pitch setpoint
+            data = [0.0] * 58
+            data[4] = float(np.clip((v_cmd[:2] @ np.array([c, s])) / 5.0, 0.0, 1.0)) if self.armed else 0.0
+            data[5] = 0.5 if self.armed else 0.0
+            data[18] = float(pitch)
+            self.pubs['debug_array'].publish(DebugArray(timestamp=ts, id=38101, name=list(b'VT_DTC_OU\x00'), data=data))
 
     def publish_both(self, name, msg):
         self.pubs[name].publish(msg)

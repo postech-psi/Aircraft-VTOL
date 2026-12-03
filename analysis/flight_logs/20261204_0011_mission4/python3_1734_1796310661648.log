@@ -1,0 +1,8 @@
+[INFO] [1796310661.862999102] [safety]: Safety monitor started: VTOL G/corridor monitoring and MC return-home landing enabled; PX4 retains motor blending and auto-disarm.
+[WARN] [1796310667.677653718] [safety]: PX4 accepted ARM_DISARM command.
+[WARN] [1796310667.681195399] [safety]: Emergency ground reference captured at ARM: ground_z_ned=-1.028
+[INFO] [1796310667.682545355] [safety]: Vehicle armed. Safety monitoring grace period started.
+[FATAL] [1796310737.244577074] [safety]: Emergency landing triggered: manual Emergency landing command
+[ERROR] [1796310737.251318056] [safety]: Mission FAILSAFE requested: manual Emergency landing command
+[WARN] [1796310782.354745022] [safety]: PX4 accepted ARM_DISARM command.
+[WARN] [1796310782.358917907] [safety]: Emergency landing finished: vehicle is DISARMED.

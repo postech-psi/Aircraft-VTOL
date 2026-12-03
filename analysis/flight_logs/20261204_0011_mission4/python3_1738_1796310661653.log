@@ -1,0 +1,18 @@
+[INFO] [1796310661.817050600] [mission4_mc_pusher]: Mission 4 (MC + pusher assist) ready: steps [1.0, 2.0, 3.0, 4.0, 5.0] m/s, 5.0 m, max 100 m
+[INFO] [1796310661.817936596] [mission4_mc_pusher]: Pusher assist needs VT_PSI_MC_ONLY=1 and VT_FWD_THRUST_EN on the Pixhawk; otherwise this flies as a plain multicopter.
+[INFO] [1796310666.109154797] [mission4_mc_pusher]: START: heading 31.7 deg
+[INFO] [1796310666.110759261] [mission4_mc_pusher]: phase PRESTREAM
+[INFO] [1796310667.701591267] [mission4_mc_pusher]: phase TAKEOFF
+[INFO] [1796310677.052177118] [mission4_mc_pusher]: phase HOVER
+[INFO] [1796310680.101386522] [mission4_mc_pusher]: forward step 1: 1.0 m/s
+[INFO] [1796310680.102994698] [mission4_mc_pusher]: phase FORWARD
+[INFO] [1796310685.051326643] [mission4_mc_pusher]: forward step 2: 2.0 m/s
+[INFO] [1796310690.001235364] [mission4_mc_pusher]: forward step 3: 3.0 m/s
+[INFO] [1796310694.951990709] [mission4_mc_pusher]: forward step 4: 4.0 m/s
+[INFO] [1796310699.900930586] [mission4_mc_pusher]: forward step 5: 5.0 m/s
+[INFO] [1796310704.901225222] [mission4_mc_pusher]: all speed steps done at 38.9 m
+[INFO] [1796310704.904713814] [mission4_mc_pusher]: phase BRAKE
+[INFO] [1796310714.902648419] [mission4_mc_pusher]: phase SETTLE
+[INFO] [1796310716.952241800] [mission4_mc_pusher]: phase RETURN
+[ERROR] [1796310737.252575368] [mission4_mc_pusher]: Safety emergency active, handing over: EMERGENCY_LANDING|manual Emergency landing command
+[INFO] [1796310737.254433478] [mission4_mc_pusher]: phase HANDED_OVER

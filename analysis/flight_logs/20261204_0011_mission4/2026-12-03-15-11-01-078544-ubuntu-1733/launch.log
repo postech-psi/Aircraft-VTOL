@@ -1,0 +1,13 @@
+1796310661.0806801 [INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-03-15-11-01-078544-ubuntu-1733
+1796310661.0809979 [INFO] [launch]: Default logging verbosity is set to INFO
+1796310661.1431983 [INFO] [launch.user]: 미션 4 / 기체 모델 SIM_UNVALIDATED_reality_vtol_1119_4p4kg / DTC 미사용: 천이 없는 MC 미션
+1796310661.1581519 [INFO] [safety-1]: process started with pid [1734]
+1796310661.1595275 [INFO] [setpoint_mux-2]: process started with pid [1736]
+1796310661.1598182 [INFO] [mission4_mc_pusher-3]: process started with pid [1738]
+1796310782.5093288 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1796310782.5165224 [INFO] [mission4_mc_pusher-3]: sending signal 'SIGINT' to process[mission4_mc_pusher-3]
+1796310782.5202670 [INFO] [setpoint_mux-2]: sending signal 'SIGINT' to process[setpoint_mux-2]
+1796310782.5240247 [INFO] [safety-1]: sending signal 'SIGINT' to process[safety-1]
+1796310782.7962050 [INFO] [setpoint_mux-2]: process has finished cleanly [pid 1736]
+1796310782.8050215 [ERROR] [mission4_mc_pusher-3]: process has died [pid 1738, exit code 1, cmd '/workspace/ros2/ws/install/drone_control/lib/drone_control/mission4_mc_pusher --ros-args -r __node:=mission4_mc_pusher -p use_sim_time:=False --params-file /tmp/launch_params_w6cszpzj -r /fmu/out/arming_check_request:=/fmu/out/arming_check_request_v1 -r /fmu/out/battery_status:=/fmu/out/battery_status_v1 -r /fmu/out/vehicle_local_position:=/fmu/out/vehicle_local_position_v1 -r /fmu/out/vehicle_status:=/fmu/out/vehicle_status_v1 -r /fmu/out/airspeed_validated:=/fmu/out/airspeed_validated_v1 -r /fmu/out/home_position:=/fmu/out/home_position_v1 -r /fmu/in/arming_check_reply:=/fmu/in/arming_check_reply_v1 -r /fmu/in/vehicle_attitude_setpoint:=/fmu/in/vehicle_attitude_setpoint_v1 -r /mission/start:=/mission/integrated_start'].
+1796310782.8671041 [ERROR] [safety-1]: process has died [pid 1734, exit code 1, cmd '/workspace/ros2/ws/install/drone_control/lib/drone_control/safety --ros-args -r __node:=safety -p use_sim_time:=False --params-file /tmp/launch_params_o7loe3he -r /fmu/out/arming_check_request:=/fmu/out/arming_check_request_v1 -r /fmu/out/battery_status:=/fmu/out/battery_status_v1 -r /fmu/out/vehicle_local_position:=/fmu/out/vehicle_local_position_v1 -r /fmu/out/vehicle_status:=/fmu/out/vehicle_status_v1 -r /fmu/out/airspeed_validated:=/fmu/out/airspeed_validated_v1 -r /fmu/out/home_position:=/fmu/out/home_position_v1 -r /fmu/in/arming_check_reply:=/fmu/in/arming_check_reply_v1 -r /fmu/in/vehicle_attitude_setpoint:=/fmu/in/vehicle_attitude_setpoint_v1'].
