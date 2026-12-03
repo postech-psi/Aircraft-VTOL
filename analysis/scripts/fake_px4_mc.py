@@ -109,7 +109,7 @@ class FakePx4(Node):
             v_cmd = ff + np.where(np.isfinite(pos), 1.0 * (pos - self.p), 0.0)
         elif self.armed and self.nav == VehicleStatus.NAVIGATION_STATE_AUTO_LAND:
             v_cmd = np.array([0.0, 0.0, 0.7])
-        v_cmd[:2] *= min(1.0, 5.0 / max(np.linalg.norm(v_cmd[:2]), 1e-9))
+        v_cmd[:2] *= min(1.0, 8.0 / max(np.linalg.norm(v_cmd[:2]), 1e-9))  # MPC_XY_VEL_MAX
         v_cmd[2] = float(np.clip(v_cmd[2], -1.5, 1.0))
         if self.cap >= 0:
             fwd = np.array([math.cos(self.yaw), math.sin(self.yaw)])
