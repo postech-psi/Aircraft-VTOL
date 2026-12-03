@@ -51,6 +51,9 @@ class FakePx4(Node):
             ('vehicle_local_position', VehicleLocalPosition), ('vehicle_status', VehicleStatus),
             ('vehicle_attitude', VehicleAttitude), ('vehicle_land_detected', VehicleLandDetected),
             ('sensor_combined', SensorCombined), ('vehicle_command_ack', VehicleCommandAck))}
+        # PX4 1.17 publishes these two with a _v1 suffix; publish both names.
+        self.v1 = {name: self.create_publisher(cls, '/fmu/out/' + name + '_v1', pub) for name, cls in (
+            ('vehicle_local_position', VehicleLocalPosition), ('vehicle_status', VehicleStatus))}
         self.last = self.now()
         self.create_timer(0.02, self.step)
         self.create_timer(0.5, self.publish_slow)
@@ -151,15 +154,19 @@ class FakePx4(Node):
         self.pubs['sensor_combined'].publish(SensorCombined(
             timestamp=ts, gyro_rad=[0.0, 0.0, 0.0], accelerometer_m_s2=[float(v) for v in f],
             accelerometer_timestamp_relative=0, accelerometer_clipping=0))
-        self.pubs['vehicle_local_position'].publish(VehicleLocalPosition(
+        self.publish_both('vehicle_local_position', VehicleLocalPosition(
             timestamp=ts, timestamp_sample=ts, xy_valid=True, z_valid=True, v_xy_valid=True,
             v_z_valid=True, x=float(self.p[0]), y=float(self.p[1]), z=float(self.p[2]),
             vx=float(self.v[0]), vy=float(self.v[1]), vz=float(self.v[2]),
             heading=float(self.yaw), heading_good_for_control=True, ref_timestamp=1))
 
+    def publish_both(self, name, msg):
+        self.pubs[name].publish(msg)
+        self.v1[name].publish(msg)
+
     def publish_slow(self):
         ts = self.us()
-        self.pubs['vehicle_status'].publish(VehicleStatus(
+        self.publish_both('vehicle_status', VehicleStatus(
             timestamp=ts, arming_state=(VehicleStatus.ARMING_STATE_ARMED if self.armed
                                         else VehicleStatus.ARMING_STATE_DISARMED),
             nav_state=self.nav, vehicle_type=VehicleStatus.VEHICLE_TYPE_ROTARY_WING, is_vtol=True,
