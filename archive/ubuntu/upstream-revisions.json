@@ -1,0 +1,27 @@
+[
+  {
+    "path": "aircraft-vtol-task6-work/px4/PX4-Autopilot",
+    "commit": "85df8c2281c2466b30a121b22b0bf33dc69bcfe4",
+    "origin": "https://github.com/PX4/PX4-Autopilot.git"
+  },
+  {
+    "path": "aircraft-vtol-task6-work/px4/PX4-Autopilot/Tools/simulation/gz",
+    "commit": "d754381a1cecdd7f17050acd72bf5bf1327bced6",
+    "origin": "https://github.com/PX4/PX4-gazebo-models.git"
+  },
+  {
+    "path": "psi-task6-minimal/PX4-Autopilot",
+    "commit": "85df8c2281c2466b30a121b22b0bf33dc69bcfe4",
+    "origin": "https://github.com/PX4/PX4-Autopilot.git"
+  },
+  {
+    "path": "psi-task6-minimal/ros2/src/px4_msgs",
+    "commit": "a1045ec4feb6d709bdecaf3895f1d5b43a5dabb8",
+    "origin": "https://github.com/PX4/px4_msgs.git"
+  },
+  {
+    "path": "aircraft_vtol_ws/src/px4_msgs",
+    "commit": "86d8239e962f6939e05c3737784f60c02fa884db",
+    "origin": "https://github.com/PX4/px4_msgs.git"
+  }
+]

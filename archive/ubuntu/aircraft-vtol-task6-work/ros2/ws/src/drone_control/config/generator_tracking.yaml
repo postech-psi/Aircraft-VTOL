@@ -1,0 +1,57 @@
+generator_tracking:
+  ros__parameters:
+    require_dtc_safety: true
+    # BLOCKED BEFORE ARM by default. Set true only after PX4 firmware/allocator
+    # and SITL have demonstrated motor-based attitude authority in forward flight.
+    surfaceless_firmware_confirmed: false
+    require_airspeed: true
+    # Initial simulation assumptions: CLmax=1.2, rho=1.2041, wing S=0.425.
+    # Replace with measured limits before hardware flight.
+    min_airspeed_mps: 18.0
+    max_airspeed_mps: 25.0
+    # Geometry/monitoring value only. Match validated PX4 airspeed tuning.
+    cruise_airspeed_mps: 20.0
+    # Required verified acceleration/transition distance + completion margin.
+    # Simulation budget: 250 m each; distance screening remains enabled.
+    transition_corridor_length_m: 250.0
+    # BACK corridor extends along the exit ground-track from transition entry.
+    # Simulation budget; verify actual ground clearance separately.
+    back_transition_corridor_length_m: 400.0
+    cruise_altitude_m: 30.0
+    approach_altitude_m: 5.0
+    max_bank_deg: 15.0
+    max_flight_path_angle_deg: 8.0
+    max_roll_deg: 45.0
+    max_pitch_deg: 35.0
+    geofence_radius_m: 400.0
+    max_altitude_m: 60.0
+    sensor_timeout_s: 0.5
+    status_timeout_s: 1.5
+    mission_timeout_s: 1.0
+    command_retry_s: 1.0
+    command_max_attempts: 3
+    front_transition_timeout_s: 30.0
+    back_transition_timeout_s: 45.0
+    preparation_timeout_s: 120.0
+    path_timeout_s: 240.0
+    stable_time_s: 1.0
+    max_mc_entry_speed_mps: 2.0
+    mc_command_speed_xy_mps: 1.5
+    mc_command_speed_z_mps: 0.6
+    fw_lookahead_m: 20.0
+    fw_finish_radius_m: 12.0
+    max_cross_track_m: 25.0
+    transition_cross_track_m: 10.0
+    # Relative N/E offsets in metres, anchored at the first valid START pose.
+    # Reference altitude is the START pose, which must be on the takeoff site.
+    # WP2 -> WP3 -> WP4 -> WP5, each at cruise_altitude_m.
+    waypoint_offsets_ne: [
+      50.0, 0.0,    # WP2: fixed-wing route entry
+      100.0, 40.0,  # WP3
+      150.0, 40.0,  # WP4
+      100.0, 0.0    # WP5: fixed-wing route exit
+    ]
+    # WP1: takeoff at cruise altitude; return handoff at approach altitude.
+    takeoff_offset_ne: [0.0, 8.0]
+    # REP: rescue handoff at approach_altitude_m.
+    rescue_offset_ne: [10.0, 30.0]

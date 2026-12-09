@@ -1,0 +1,24 @@
+generator_tracking:
+  ros__parameters:
+    min_airspeed_mps: 11.5
+    cruise_airspeed_mps: 12.0
+    max_airspeed_mps: 13.0
+    max_bank_deg: 44.0
+    max_roll_deg: 50.0
+    fw_lookahead_m: 9.0
+    # The 64 m entry anchor sets staging at the origin. Field edges still
+    # define the full abort corridor.
+    transition_corridor_length_m: 64.0
+    transition_cross_track_m: 5.0
+    back_transition_corridor_length_m: 110.0
+    fw_finish_radius_m: 6.0
+    takeoff_offset_ne: [0.0, 0.0]
+    rescue_offset_ne: [0.0, 0.0]
+    # N/E metres, 52.55 deg departure heading, 19 m radius at each FW corner.
+    # The return diagonal reaches the second turn 30 m west of WP2.
+    waypoint_offsets_ne: [
+      38.916407, 50.808594,
+      75.432484, 42.430823,
+      75.432484, -42.430823,
+      32.416954, -66.521734
+    ]

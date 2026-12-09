@@ -1,0 +1,10 @@
+generator_tracking:
+  ros__parameters:
+    takeoff_offset_ne: [0.0, 0.0]
+    transition_corridor_length_m: 420.0
+    back_transition_corridor_length_m: 300.0
+    mc_command_speed_xy_mps: 2.5
+    # FW entry, Task 6 WP1, Task 6 WP2, FW exit. Metres N/E from START.
+    # Entry 420 m from origin; exit 325 m from origin along the southeast return leg.
+    waypoint_offsets_ne: [363.74825, 209.96955, 620.0, 320.0, 620.0, -320.0, 281.47186, -162.47643]
+    rescue_offset_ne: [0.0, 0.0]

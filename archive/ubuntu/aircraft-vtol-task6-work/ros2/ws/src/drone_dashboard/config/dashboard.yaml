@@ -1,0 +1,91 @@
+ui:
+  window_title: PSI Drone Dashboard
+  min_width: 1024
+  min_height: 650
+  initial_width: 1360
+  initial_height: 820
+  telemetry_refresh_ms: 100
+  ros_spin_ms: 20
+  ros_callbacks_per_tick: 8
+  console_max_lines: 1200
+  start_console_collapsed: false
+  start_camera_collapsed: false
+
+topics:
+  rosout: /rosout
+  vehicle_status: /fmu/out/vehicle_status
+  vehicle_gps_position: /fmu/out/vehicle_gps_position
+  sensor_gps: /fmu/out/vehicle_gps_position
+  vehicle_attitude: /fmu/out/vehicle_attitude
+  vehicle_odometry: /fmu/out/vehicle_odometry
+  vehicle_angular_velocity: /fmu/out/vehicle_angular_velocity
+  sensor_combined: /fmu/out/sensor_combined
+  battery_status: /fmu/out/battery_status
+  failsafe_flags: /fmu/out/failsafe_flags
+  estimator_status_flags: /fmu/out/estimator_status_flags
+  mission_status: /mission/status
+
+# PX4 message versioning may add a suffix to selected DDS topic names. The
+# adapter listens to the configured primary name and every alias below.
+topic_aliases:
+  vehicle_status:
+    - /fmu/out/vehicle_status_v4
+  battery_status:
+    - /fmu/out/battery_status_v1
+
+camera:
+  preferred_stream: color
+  stale_after_s: 2.0
+  simulation:
+    color_topic: /vtol/camera
+    depth_topic: /vtol/depth
+    frame_id: vtol_camera_link
+  real:
+    # Intel RealSense ROS2 wrapper defaults for a D465 launched as camera/camera.
+    color_topic: /camera/camera/color/image_raw
+    depth_topic: /camera/camera/depth/image_rect_raw
+    frame_id: camera_color_optical_frame
+
+recording:
+  default_directory: /workspace/ros2/ws/records/drone_dashboard
+  auto_start: true
+  autosave_logs: true
+  write_interval_ms: 200
+
+process_commands:
+  simulation_stack:
+    label: Start native PX4 + Gazebo (no mission)
+    command: ros2 launch drone_dashboard simulation_mission.launch.py start_dashboard:=false start_mission:=false auto_start_mission:=false
+    cwd: /home/seojin/drone_stack/ros2/ws
+  integrated_simulation:
+    label: Start native PX4 + Gazebo + mission
+    command: ros2 launch drone_dashboard simulation_mission.launch.py start_dashboard:=false
+    cwd: /home/seojin/drone_stack/ros2/ws
+  gazebo_only:
+    label: Open another native Gazebo window
+    command: GZ_PARTITION=psi-dashboard-native gz sim -g -v 3
+    cwd: /home/seojin/drone_stack
+  camera_bridge:
+    label: Start native Gazebo camera bridge
+    command: GZ_PARTITION=psi-dashboard-native ros2 run ros_gz_bridge parameter_bridge /vtol/camera@sensor_msgs/msg/Image@gz.msgs.Image /vtol/camera_info@sensor_msgs/msg/CameraInfo@gz.msgs.CameraInfo /vtol/depth@sensor_msgs/msg/Image@gz.msgs.Image
+    cwd: /home/seojin/drone_stack/ros2/ws
+  mission_system:
+    label: Start native mission system
+    command: ros2 launch drone_control mission_system.launch.py
+    cwd: /home/seojin/drone_stack/ros2/ws
+  mission_start:
+    label: Send mission START
+    command: >-
+      ros2 topic pub --once /mission/start std_msgs/msg/String "{data: START}"
+    cwd: /home/seojin/drone_stack/ros2/ws
+  docker_simulation:
+    label: Optional Docker simulation + mission
+    command: ros2 launch drone_dashboard docker_simulation_mission.launch.py start_dashboard:=false
+    cwd: /home/seojin/drone_stack/ros2/ws
+
+qgroundcontrol:
+  parallel_use_supported: true
+  note: >
+    Use QGroundControl for calibration, firmware maintenance, detailed PX4
+    arming reports, parameter edits, and mission uploads until those features
+    are implemented in this dashboard.

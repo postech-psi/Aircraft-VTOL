@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>drone_dashboard</name>
+  <version>0.2.0</version>
+  <description>ROS2/PX4 monitoring dashboard with digital twin, logging, replay, and launch helpers.</description>
+  <maintainer email="user@example.com">PSI VTOL Team</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>px4_msgs</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-pyside6.qtcore</exec_depend>
+  <exec_depend>python3-pyside6.qtgui</exec_depend>
+  <exec_depend>python3-pyside6.qtwidgets</exec_depend>
+  <exec_depend>python3-pyside6.qtwebenginewidgets</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <!-- Optional at runtime, used by real_vehicle.launch.py for the Intel RealSense D465. -->
+  <exec_depend>realsense2_camera</exec_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
