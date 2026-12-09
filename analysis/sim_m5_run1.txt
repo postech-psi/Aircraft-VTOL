@@ -1,0 +1,36 @@
+ready=BLOCKED|DTC_FEEDBACK_MISSING_OR_STALE status=WARNING: topic [/mission_test_tr/status] does not appear to be published yet
+ready=BLOCKED|DTC_FEEDBACK_MISSING_OR_STALE status=WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+ready=BLOCKED|DTC_FEEDBACK_MISSING_OR_STALE status=WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+ready=BLOCKED|DTC_FEEDBACK_MISSING_OR_STALE status=WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+ready=BLOCKED|DTC_FEEDBACK_MISSING_OR_STALE status=WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+ready=BLOCKED|DTC_FEEDBACK_MISSING_OR_STALE status=WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+START sent
+t+10s 
+t+20s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+30s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+40s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+50s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+60s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+70s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+80s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+90s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+100s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+110s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+120s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+130s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+140s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+150s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+160s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+170s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+180s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+190s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+200s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+210s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+220s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+230s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+t+240s WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE
+=== mission/safety log
+[safety-1] [INFO] [1796395654.570233638] [safety]: Safety monitor started: VTOL G/corridor monitoring and MC return-home landing enabled; PX4 retains motor blending and auto-disarm.
+[ERROR] [ros2-4]: process has died [pid 1018, exit code -6, cmd 'ros2 bag record -o /workspace/ros2/flight_bags/m5_20261204_234733 /fmu/out/vehicle_local_position_v1 /fmu/out/vehicle_attitude /fmu/out/vehicle_status_v1 /fmu/out/vehicle_land_detected /fmu/out/vehicle_control_mode /fmu/out/failsafe_flags /fmu/out/airspeed_validated_v1 /fmu/out/wind /fmu/out/debug_array /fmu/out/battery_status_v1 /fmu/out/vehicle_gps_position /fmu/out/vtol_vehicle_status /fmu/out/vehicle_command_ack /fmu/in/trajectory_setpoint /fmu/in/offboard_control_mode /fmu/in/vehicle_command /generator_tracking/trajectory_setpoint /mission4/status /mission/state /setpoint_mux/source /safety/ready /safety_monitor/status /mission/abort /mission/emergency /mission/integrated_start /mission_test_tr/status /safety/transition_status /safety/transition_debug /generator_tracking/transition_plan /fmu/in/vtol_transition_safety'].
+=== px4 log (transition/failsafe)
+bag=/workspace/ros2/flight_bags/SIM_m5_20261204_234733

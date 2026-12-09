@@ -1,0 +1,109 @@
+services:
+
+  px4-gazebo:
+    build:
+      context: ./px4
+      dockerfile: Dockerfile
+    container_name: px4-gazebo
+    stdin_open: true
+    tty: true
+    depends_on:
+      - microxrce-agent
+
+    ports:
+      - "14540:14540/udp"
+      #- "14550:14550/udp"
+      #- "14558:14558/udp"
+      - "18570:18570/udp"
+
+    ipc: host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    environment:
+      - DISPLAY=:0
+      - QGC_HOST_IP=${QGC_HOST_IP}
+      - WAYLAND_DISPLAY=wayland-0
+      - XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+      - QT_X11_NO_MITSHM=1
+      - GZ_PARTITION=px4-gz
+      #- GZ_RELAY=ros2-vision
+      - MAV_BROADCAST=1
+      - PX4_SIM_HOST_ADDR=host.docker.internal
+      - PX4_UXRCE_DDS_PORT=8888
+      - PX4_UXRCE_DDS_AG_IP=microxrce-agent
+      - PX4_GZ_WORLD=psi_vtol_world
+      - PX4_MAKE_TARGET=gz_standard_vtol
+      - PX4_GZ_MODELS=/workspace/px4/PX4-Autopilot/Tools/simulation/gz/models
+      - PX4_GZ_WORLDS=/workspace/px4/PX4-Autopilot/Tools/simulation/gz/worlds
+      - GZ_SIM_RESOURCE_PATH=/workspace/px4/PX4-Autopilot/Tools/simulation/gz/models:/workspace/px4/PX4-Autopilot/Tools/simulation/gz/worlds:/workspace/custom_models
+    volumes:
+      - ./px4:/workspace/px4
+      - ./models:/workspace/custom_models
+      - ./px4_assets:/workspace/px4_assets
+      - /mnt/wslg:/mnt/wslg
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /run/user/1000:/run/user/1000
+
+    working_dir: /workspace/px4
+    entrypoint: ["/bin/bash", "/workspace/px4/entrypoint.sh"]
+    networks:
+      - drone_net
+
+
+  ros2-vision:
+    build:
+      context: ./ros2
+      dockerfile: Dockerfile
+    container_name: ros2-vision
+    stdin_open: true
+    tty: true
+    depends_on:
+      - px4-gazebo
+    network_mode: "service:px4-gazebo"
+
+    privileged: true
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+
+    environment:
+      - DISPLAY=:0
+      - WAYLAND_DISPLAY=wayland-0
+      - XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+      - QT_X11_NO_MITSHM=1
+      - GZ_PARTITION=px4-gz
+      #- GZ_RELAY=px4-gazebo
+      - ROS_DOMAIN_ID=0
+      - ROS_LOCALHOST_ONLY=0
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+
+    volumes:
+      - ./ros2:/workspace/ros2
+      - ./models:/workspace/ml_models
+      - /dev:/dev
+      - /mnt/wslg:/mnt/wslg
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /run/user/1000:/run/user/1000
+    working_dir: /workspace/ros2
+    command: bash
+
+  microxrce-agent:
+    build:
+      context: ./microxrce-agent
+      dockerfile: Dockerfile
+    container_name: microxrce-agent
+    stdin_open: true
+    tty: true
+    command: ["MicroXRCEAgent", "udp4", "-p", "8888"]
+    environment:
+      - ROS_DOMAIN_ID=0
+      - ROS_LOCALHOST_ONLY=0
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+    networks:
+      - drone_net
+
+networks:
+  drone_net:
+    driver: bridge

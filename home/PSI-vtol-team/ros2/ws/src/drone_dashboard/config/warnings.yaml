@@ -1,0 +1,29 @@
+health_thresholds:
+  battery:
+    low_percent: 25
+    critical_percent: 15
+    low_voltage_v: 14.0
+    critical_voltage_v: 13.2
+  gps:
+    min_fix_type_for_position: 3
+    min_satellites: 8
+    max_horizontal_accuracy_m: 1.5
+    max_vertical_accuracy_m: 2.5
+  rtk:
+    preferred_fix: RTK FIXED
+    warn_if_not_rtk: false
+  ekf:
+    require_ok: true
+  failsafe:
+    warn_on_any_active_flag: true
+  link:
+    telemetry_timeout_s: 2.0
+
+messages:
+  not_connected: Telemetry is not connected.
+  battery_low: Battery is low.
+  battery_critical: Battery is critical.
+  gps_not_ready: GPS is not ready for position flight.
+  rtk_not_fixed: RTK is not fixed.
+  ekf_warning: EKF health check needs attention.
+  failsafe_active: PX4 reports an active failsafe flag.

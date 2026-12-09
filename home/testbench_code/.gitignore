@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+sensors/_hx711_native.so
+sensors/.hx711-build-*
+data/results/*.csv
+data/results/*.json
+data/results/*.tmp

@@ -1,0 +1,204 @@
+{
+  "4": {
+    "executable": "mission4_mc_pusher",
+    "record": true,
+    "model": "hardware_airframe_front7.json",
+    "safety": {
+      "require_dtc_safety": false,
+      "enable_rotor_supported_fw": false
+    },
+    "parameters": {
+      "use_sim_time": false,
+      "altitude_m": 5.0,
+      "climb_speed_mps": 0.6,
+      "hover_check_s": 3.0,
+      "speed_steps_mps": [
+        3.0,
+        5.0,
+        7.0
+      ],
+      "step_hold_s": 5.0,
+      "acceleration_mps2": 1.0,
+      "max_forward_distance_m": 100.0,
+      "return_to_start": false,
+      "return_speed_mps": 2.5,
+      "max_tilt_deg": 30.0,
+      "max_altitude_error_m": 1.5,
+      "max_cross_track_m": 5.0,
+      "step_reach_timeout_s": 8.0,
+      "reach_fraction": 0.85,
+      "step_holds_s": [
+        3.0,
+        3.0,
+        2.0
+      ],
+      "brake_deceleration_mps2": 1.5,
+      "hold_last_until_limit": true
+    }
+  },
+  "4 DTC": {
+    "executable": "sitl_straight",
+    "model": "hardware_airframe_mission4.json",
+    "parameters": {
+      "use_sim_time": false,
+      "simulation_mode": false,
+      "cruise_altitude_m": 5.0,
+      "transition_airspeed_mps": 5.0,
+      "cruise_airspeed_mps": 5.0,
+      "min_airspeed_mps": 4.8,
+      "mc_brake_deceleration_mps2": 1.2,
+      "mc_brake_jerk_mps3": 0.4
+    }
+  },
+  "5": {
+    "executable": "sitl_uturn",
+    "model": "hardware_airframe_uturn.json",
+    "parameters": {
+      "use_sim_time": false,
+      "simulation_mode": false,
+      "cruise_altitude_m": 5.0,
+      "transition_airspeed_mps": 7.0,
+      "cruise_airspeed_mps": 7.0,
+      "min_airspeed_mps": 3.0,
+      "mc_brake_deceleration_mps2": 0.6,
+      "mc_brake_jerk_mps3": 0.4,
+      "max_bank_deg": 25.0,
+      "fw_finish_radius_m": 0.25,
+      "pwm_propulsion_mode": true,
+      "preparation_yaw_tolerance_deg": 5.0,
+      "pwm_front_response_s": 5.0,
+      "pwm_min_forward_gain_mps": 0.2,
+      "relaxed_aborts": true
+    },
+    "safety": {
+      "require_dtc_safety": true,
+      "enable_rotor_supported_fw": true,
+      "follow_mission_velocity": true,
+      "hold_fw_until_back_transition": true,
+      "esc_telemetry_required": false,
+      "dtc_advisory_only": true,
+      "dtc_ignore_power_health": true,
+      "transition_distance_margin_m": 5.0,
+      "dtc_relaxed_aborts": true
+    },
+    "record": true
+  },
+  "SJ1": {
+    "executable": "sitl_triangle",
+    "model": "hardware_airframe_sj1.json",
+    "parameters": {
+      "use_sim_time": false,
+      "simulation_mode": false,
+      "cruise_altitude_m": 5.0,
+      "transition_airspeed_mps": 7.0,
+      "cruise_airspeed_mps": 7.0,
+      "min_airspeed_mps": 6.0,
+      "mc_brake_deceleration_mps2": 0.6,
+      "mc_brake_jerk_mps3": 0.4,
+      "max_bank_deg": 25.0,
+      "fw_finish_radius_m": 2.0,
+      "pwm_propulsion_mode": true
+    },
+    "safety": {
+      "require_dtc_safety": true,
+      "enable_rotor_supported_fw": true,
+      "follow_mission_velocity": true,
+      "follow_mission_yaw": true,
+      "hold_fw_until_back_transition": true,
+      "esc_telemetry_required": false
+    }
+  },
+  "FW MISSION": {
+    "executable": "field_trial",
+    "model": "hardware_airframe_field.json",
+    "parameters": {
+      "use_sim_time": false,
+      "simulation_mode": false,
+      "cruise_altitude_m": 5.0,
+      "transition_airspeed_mps": 10.0,
+      "cruise_airspeed_mps": 10.0,
+      "min_airspeed_mps": 9.0,
+      "mc_brake_deceleration_mps2": 0.8,
+      "mc_brake_jerk_mps3": 0.5,
+      "max_bank_deg": 15.0,
+      "fw_finish_radius_m": 15.0
+    }
+  },
+  "SJ1 LEGACY": {
+    "executable": "mission_test_tr_legacy",
+    "model": "hardware_airframe_field.json",
+    "parameters": {
+      "use_sim_time": false,
+      "simulation_mode": false,
+      "cruise_altitude_m": 5.0,
+      "transition_airspeed_mps": 10.0,
+      "cruise_airspeed_mps": 10.0,
+      "min_airspeed_mps": 9.0,
+      "mc_brake_deceleration_mps2": 0.8,
+      "mc_brake_jerk_mps3": 0.5,
+      "max_bank_deg": 15.0,
+      "fw_finish_radius_m": 15.0
+    }
+  },
+  "6": {
+    "executable": "task6_generator",
+    "model": "hardware_airframe_task6.json",
+    "parameters": {
+      "require_dtc_safety": true,
+      "allow_takeoff_heading_alignment": true,
+      "surfaceless_firmware_confirmed": true,
+      "require_airspeed": true,
+      "min_airspeed_mps": 11.5,
+      "max_airspeed_mps": 13.0,
+      "cruise_airspeed_mps": 12.0,
+      "transition_corridor_length_m": 250.0,
+      "back_transition_corridor_length_m": 400.0,
+      "cruise_altitude_m": 5.0,
+      "approach_altitude_m": 4.0,
+      "max_bank_deg": 15.0,
+      "max_flight_path_angle_deg": 8.0,
+      "max_roll_deg": 45.0,
+      "max_pitch_deg": 35.0,
+      "geofence_radius_m": 1000.0,
+      "max_altitude_m": 60.0,
+      "sensor_timeout_s": 0.5,
+      "status_timeout_s": 1.5,
+      "mission_timeout_s": 1.0,
+      "command_retry_s": 1.0,
+      "command_max_attempts": 3,
+      "front_transition_timeout_s": 30.0,
+      "back_transition_timeout_s": 45.0,
+      "preparation_timeout_s": 180.0,
+      "path_timeout_s": 240.0,
+      "stable_time_s": 1.0,
+      "max_mc_entry_speed_mps": 2.0,
+      "mc_command_speed_xy_mps": 1.5,
+      "mc_command_speed_z_mps": 0.6,
+      "fw_lookahead_m": 20.0,
+      "fw_finish_radius_m": 12.0,
+      "max_cross_track_m": 25.0,
+      "transition_cross_track_m": 10.0,
+      "waypoint_offsets_ne": [
+        119.92077978,
+        77.89741059,
+        173.20508076,
+        100.0,
+        173.20508076,
+        -100.0,
+        67.08854813,
+        -43.57897096
+      ],
+      "takeoff_offset_ne": [
+        0.0,
+        0.0
+      ],
+      "rescue_offset_ne": [
+        0.0,
+        0.0
+      ],
+      "use_sim_time": false,
+      "simulation_mode": false,
+      "manual_arm": false
+    }
+  }
+}

@@ -1,0 +1,102 @@
+vehicle:
+  name: psi_default_quad
+  type: quadrotor
+  notes: >
+    Editable real vehicle parameters used by the dashboard, digital twin,
+    and future model-based checks. These values are examples only.
+
+mass:
+  kg: 2.35
+
+inertia_tensor:
+  units: kg_m2
+  ixx: 0.041
+  ixy: 0.0
+  ixz: 0.0
+  iyy: 0.047
+  iyz: 0.0
+  izz: 0.083
+
+center_of_gravity:
+  units: m
+  x: 0.0
+  y: 0.0
+  z: 0.015
+
+frame_dimensions:
+  units: m
+  wheelbase: 0.52
+  arm_length: 0.26
+  body_length: 0.24
+  body_width: 0.16
+  body_height: 0.08
+
+propeller:
+  diameter_in: 10.0
+  pitch_in: 4.5
+  blades: 2
+  rotation:
+    front_left: ccw
+    front_right: cw
+    rear_right: ccw
+    rear_left: cw
+
+motor:
+  model: generic_920kv
+  kv: 920
+  max_rpm: 14500
+  max_thrust_per_motor_n: 12.0
+  pwm_min_us: 1000
+  pwm_max_us: 2000
+
+battery:
+  chemistry: LiPo
+  cells: 4
+  capacity_mah: 5200
+  nominal_voltage_v: 14.8
+  low_voltage_v: 14.0
+  critical_voltage_v: 13.2
+
+limits:
+  max_horizontal_speed_m_s: 12.0
+  max_vertical_speed_m_s: 4.0
+  max_roll_deg: 35.0
+  max_pitch_deg: 35.0
+  max_yaw_rate_deg_s: 120.0
+  geofence_radius_m: 200.0
+  max_altitude_m: 120.0
+
+aero_estimates:
+  drag_coefficient_xy: 0.95
+  drag_coefficient_z: 1.15
+  reference_area_xy_m2: 0.045
+  reference_area_z_m2: 0.065
+  thrust_coefficient: 1.8e-5
+  torque_coefficient: 2.4e-7
+
+sdf:
+  default_model_path: models/default_quad/model.sdf
+  allow_runtime_model_replace: true
+  supported_primitive_geometry: [box, cylinder, sphere, plane]
+  mesh_fallback: collision_box
+  coordinate_convention: px4_ned_to_xyz_z_up
+
+camera_mount:
+  model: Intel RealSense D465
+  location: underside
+  pose_xyz_m: [0.15, 0.0, -0.08]
+  pose_rpy_deg: [0.0, 90.0, 0.0]
+  simulation_color_topic: /vtol/camera
+  simulation_depth_topic: /vtol/depth
+  real_color_topic: /camera/camera/color/image_raw
+  real_depth_topic: /camera/camera/depth/image_rect_raw
+
+adapters:
+  default_mode: sim
+  ros2_px4:
+    namespace: ""
+    use_sim_time: true
+  mavlink:
+    connection_url: udp:0.0.0.0:14551
+    source_system: 255
+    source_component: 190

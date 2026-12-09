@@ -1,0 +1,26 @@
+{
+  "board": "Pixhawk 6C",
+  "target": "px4_fmu-v6c_default",
+  "board_id": 56,
+  "git_hash": "819e6ae1afdc5c1282b1daad3dd29c57310aa88b",
+  "image_size": 1934744,
+  "image_maxsize": 1966080,
+  "firmware_sha256": "5e95c0aa5c02cc4748132fb43e1c92e0f00a023facdd41e09d01959333b4b80f",
+  "mc_accepted_runs": 14,
+  "mc_accepted_samples": 1400,
+  "mc_measured_range_us": [
+    1150,
+    1800
+  ],
+  "mc_linear_extrapolation_us": [
+    1850,
+    1900
+  ],
+  "pusher_float32_anchors_identical_to_previous_firmware": true,
+  "pusher_normalized_outputs_identical_in_regression": true,
+  "curve_regression": "PASS: 801 PWM points, 200002 pusher commands, independent MC update, invalid inputs",
+  "delivery_recheck": "PASS: compared all 1400 raw samples, packaged board ID and checksum, and all parameter defaults against the previous firmware",
+  "functional_regression": "PASS: all five PX4 mixer tests, including MC refresh with identical pusher PWM",
+  "source_test_adjustment": "Corrected the expected midpoint of the synthetic 1100–1900 us linear test to 1500 us. Packaged firmware code and image are unchanged.",
+  "hardware_flashed": false
+}

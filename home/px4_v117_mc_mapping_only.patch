@@ -1,0 +1,869 @@
+diff --git a/src/drivers/pwm_out/PWMOut.cpp b/src/drivers/pwm_out/PWMOut.cpp
+index 4db1933..c4b54ed 100644
+--- a/src/drivers/pwm_out/PWMOut.cpp
++++ b/src/drivers/pwm_out/PWMOut.cpp
+@@ -94,6 +94,8 @@ bool PWMOut::update_pwm_out_state(bool on)
+ 
+ 		_pwm_mask = ret;
+ 
++		uint32_t standard_pwm_channels = 0;
++
+ 		// set the timer rates
+ 		for (int timer = 0; timer < MAX_IO_TIMERS; ++timer) {
+ 			uint32_t channels = _pwm_mask & up_pwm_servo_get_rate_group(timer);
+@@ -108,9 +110,13 @@ bool PWMOut::update_pwm_out_state(bool on)
+ 				PX4_ERR("up_pwm_servo_set_rate_group_update failed for timer %i, rate %i (%i)", timer, _timer_rates[timer], ret);
+ 				_timer_rates[timer] = -1;
+ 				_pwm_mask &= ~channels;
++
++			} else if (_timer_rates[timer] > 0) {
++				standard_pwm_channels |= channels;
+ 			}
+ 		}
+ 
++		_mixing_output.setPwmThrustMapChannels(standard_pwm_channels & _pwm_mask);
+ 		_pwm_initialized = true;
+ 
+ 		// disable unused functions
+diff --git a/src/drivers/px4io/px4io.cpp b/src/drivers/px4io/px4io.cpp
+index 0f53b54..ffbb335 100644
+--- a/src/drivers/px4io/px4io.cpp
++++ b/src/drivers/px4io/px4io.cpp
+@@ -680,6 +680,20 @@ void PX4IO::updateTimerRateGroups()
+ 
+ 	if (ret != 0) {
+ 		PX4_ERR("io_reg_set failed (%i)", ret);
++
++	} else {
++		uint32_t standard_pwm_channels = 0;
++
++		for (int group = 0; group < timer; ++group) {
++			const uint32_t rate = io_reg_get(PX4IO_PAGE_SETUP, PX4IO_P_SETUP_PWM_RATE_GROUP0 + group);
++
++			if (timer_rates[group] > 0 && rate != _io_reg_get_error && rate > 0
++			    && _group_channels[group] != _io_reg_get_error) {
++				standard_pwm_channels |= _group_channels[group];
++			}
++		}
++
++		_mixing_output.setPwmThrustMapChannels(standard_pwm_channels);
+ 	}
+ }
+ 
+diff --git a/src/lib/mixer_module/CMakeLists.txt b/src/lib/mixer_module/CMakeLists.txt
+index 3a15811..c26b0ce 100644
+--- a/src/lib/mixer_module/CMakeLists.txt
++++ b/src/lib/mixer_module/CMakeLists.txt
+@@ -32,6 +32,7 @@
+ ############################################################################
+ 
+ set(functions_header ${CMAKE_CURRENT_BINARY_DIR}/output_functions.hpp)
++set_property(GLOBAL APPEND PROPERTY PX4_MODULE_CONFIG_FILES ${CMAKE_CURRENT_SOURCE_DIR}/pwm_thrust_map.yaml)
+ add_custom_command(OUTPUT ${functions_header}
+ 	COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/generate_function_header.py
+ 		${CMAKE_CURRENT_SOURCE_DIR}/output_functions.yaml
+@@ -59,6 +60,8 @@ px4_add_library(mixer_module
+ 	actuator_test.hpp
+ 	mixer_module.cpp
+ 	mixer_module.hpp
++	PwmThrustMap.cpp
++	PwmThrustMap.hpp
+ 	)
+ 
+ add_dependencies(mixer_module output_functions_header)
+diff --git a/src/lib/mixer_module/PwmThrustMap.cpp b/src/lib/mixer_module/PwmThrustMap.cpp
+new file mode 100644
+index 0000000..16112bc
+--- /dev/null
++++ b/src/lib/mixer_module/PwmThrustMap.cpp
+@@ -0,0 +1,122 @@
++#include "PwmThrustMap.hpp"
++
++#include <math.h>
++
++bool PwmThrustCurve::configure(const Knots &knots)
++{
++	_valid = false;
++
++	for (int index = 0; index < knot_count; ++index) {
++		if (!isfinite(knots[index]) || knots[index] <= 0.f
++		    || (index > 0 && knots[index] <= knots[index - 1])) {
++			return false;
++		}
++	}
++
++	for (int index = 0; index < knot_count; ++index) {
++		_knots[index] = knots[index];
++	}
++	_valid = true;
++	return true;
++}
++
++float PwmThrustCurve::thrustForPwm(float pwm) const
++{
++	if (!_valid || !isfinite(pwm) || pwm < idle_pwm || pwm > max_pwm) {
++		return NAN;
++	}
++
++	if (pwm >= max_pwm) {
++		return _knots[knot_count - 1];
++	}
++
++	// The unmeasured idle interval joins zero at the configured 1100 us minimum.
++	if (pwm < min_pwm) {
++		return _knots[0] * (pwm - idle_pwm) / (min_pwm - idle_pwm);
++	}
++
++	const float position = (pwm - min_pwm) / step_pwm;
++	const int left = static_cast<int>(position);
++	return _knots[left] + (position - left) * (_knots[left + 1] - _knots[left]);
++}
++
++float PwmThrustCurve::pwmForThrust(float thrust) const
++{
++	if (!_valid || !isfinite(thrust) || thrust < 0.f || thrust > _knots[knot_count - 1]) {
++		return NAN;
++	}
++
++	float left_n = 0.f;
++	int left_pwm = idle_pwm;
++
++	for (int index = 0; index < knot_count; ++index) {
++		if (thrust <= _knots[index]) {
++			return left_pwm + step_pwm * (thrust - left_n) / (_knots[index] - left_n);
++		}
++
++		left_n = _knots[index];
++		left_pwm += step_pwm;
++	}
++
++	return max_pwm;
++}
++
++bool PwmThrustCurve::supportsRange(int min, int max) const
++{
++	return _valid && min >= idle_pwm && max <= max_pwm && min < max
++	       && thrustForPwm(min) < thrustForPwm(max);
++}
++
++float PwmThrustCurve::mapControl(float thrust, int min, int max) const
++{
++	if (!supportsRange(min, max) || !isfinite(thrust) || thrust < 0.f) {
++		return NAN;
++	}
++
++	if (thrust <= 0.f) {
++		return -1.f;
++	}
++
++	if (thrust >= 1.f) {
++		return 1.f;
++	}
++
++	const float idle = thrustForPwm(min);
++	const float full = thrustForPwm(max);
++	const float target = fminf(full, idle + thrust * (full - idle));
++	const float pwm = fmaxf(static_cast<float>(min), fminf(pwmForThrust(target), static_cast<float>(max)));
++	return 2.f * (pwm - min) / (max - min) - 1.f;
++}
++
++bool PwmThrustMap::configure(uint32_t mc_mask, unsigned pusher_motor, const PwmThrustCurve::Knots &mc,
++			     const PwmThrustCurve::Knots &pusher)
++{
++	_mc_mask = 0;
++	unsigned num_mc = 0;
++
++	for (unsigned index = 0; index < motor_count; ++index) {
++		num_mc += (mc_mask >> index) & 1u;
++	}
++
++	if (num_mc != 4 || mc_mask >= (1u << motor_count) || pusher_motor == 0 || pusher_motor > motor_count
++	    || (mc_mask & (1u << (pusher_motor - 1))) || !_mc.configure(mc) || !_pusher.configure(pusher)) {
++		return false;
++	}
++
++	_mc_mask = mc_mask;
++	_pusher_index = pusher_motor - 1;
++	return true;
++}
++
++const PwmThrustCurve *PwmThrustMap::curveForMotor(unsigned motor_index) const
++{
++	if (!enabled() || motor_index >= motor_count) {
++		return nullptr;
++	}
++
++	if (motor_index == _pusher_index) {
++		return &_pusher;
++	}
++
++	return (_mc_mask & (1u << motor_index)) ? &_mc : nullptr;
++}
+diff --git a/src/lib/mixer_module/PwmThrustMap.hpp b/src/lib/mixer_module/PwmThrustMap.hpp
+new file mode 100644
+index 0000000..7a37c7d
+--- /dev/null
++++ b/src/lib/mixer_module/PwmThrustMap.hpp
+@@ -0,0 +1,41 @@
++#pragma once
++
++#include <stdint.h>
++
++class PwmThrustCurve
++{
++public:
++	static constexpr int knot_count = 16;
++	static constexpr int min_pwm = 1150;
++	static constexpr int step_pwm = 50;
++	static constexpr int max_pwm = min_pwm + (knot_count - 1) * step_pwm;
++	using Knots = float[knot_count];
++	static constexpr int idle_pwm = 1100;
++
++	bool configure(const Knots &knots);
++	float thrustForPwm(float pwm) const;
++	float pwmForThrust(float thrust) const;
++	bool supportsRange(int min, int max) const;
++	float mapControl(float thrust, int min, int max) const;
++
++private:
++	Knots _knots{};
++	bool _valid{false};
++};
++
++class PwmThrustMap
++{
++public:
++	static constexpr unsigned motor_count = 12;
++
++	bool configure(uint32_t mc_mask, unsigned pusher_motor, const PwmThrustCurve::Knots &mc,
++		       const PwmThrustCurve::Knots &pusher);
++	const PwmThrustCurve *curveForMotor(unsigned motor_index) const;
++	bool enabled() const { return _mc_mask != 0; }
++
++private:
++	PwmThrustCurve _mc;
++	PwmThrustCurve _pusher;
++	uint32_t _mc_mask{0};
++	unsigned _pusher_index{motor_count};
++};
+diff --git a/src/lib/mixer_module/functions/FunctionMotors.hpp b/src/lib/mixer_module/functions/FunctionMotors.hpp
+index 76e2b27..78f81ea 100644
+--- a/src/lib/mixer_module/functions/FunctionMotors.hpp
++++ b/src/lib/mixer_module/functions/FunctionMotors.hpp
+@@ -54,6 +54,7 @@ public:
+ 	{
+ 		for (int i = 0; i < actuator_motors_s::NUM_CONTROLS; ++i) {
+ 			_data.control[i] = NAN;
++			_raw_control[i] = NAN;
+ 		}
+ 	}
+ 
+@@ -62,12 +63,18 @@ public:
+ 	void update() override
+ 	{
+ 		if (_topic.update(&_data)) {
++			for (int index = 0; index < actuator_motors_s::NUM_CONTROLS; ++index) {
++				_raw_control[index] = _data.control[index];
++			}
++
+ 			updateValues(_data.reversible_flags, _thrust_factor, _data.control, actuator_motors_s::NUM_CONTROLS);
+ 		}
+ 	}
+ 
+ 	float value(OutputFunction func) override { return _data.control[(int)func - (int)OutputFunction::Motor1]; }
+ 
++	float rawControl(unsigned motor_index) const { return _raw_control[motor_index]; }
++
+ #if defined(CONFIG_DRIVERS_UAVCANNODE)
+ 	bool allowPrearmControl() const override { return true; }
+ #else
+@@ -124,5 +131,6 @@ public:
+ private:
+ 	uORB::SubscriptionCallbackWorkItem _topic;
+ 	actuator_motors_s _data{};
++	float _raw_control[actuator_motors_s::NUM_CONTROLS];
+ 	const float &_thrust_factor;
+ };
+diff --git a/src/lib/mixer_module/mixer_module.cpp b/src/lib/mixer_module/mixer_module.cpp
+index eb67188..b1e138e 100644
+--- a/src/lib/mixer_module/mixer_module.cpp
++++ b/src/lib/mixer_module/mixer_module.cpp
+@@ -148,6 +148,73 @@ void MixingOutput::printStatus() const
+ 			     (int)_function_assignment[i], _current_output_value[i],
+ 			     actualFailsafeValue(i), _disarmed_value[i], _min_value[i], _max_value[i], _center_value[i]);
+ 	}
++
++	if (_pwm_thrust_channels) {
++		PX4_INFO_RAW("Measured PWM thrust map channels:");
++
++		for (unsigned index = 0; index < _max_num_outputs; ++index) {
++			if (pwmThrustCurve(index)) {
++				PX4_INFO_RAW(" %u", index + 1);
++			}
++		}
++
++		PX4_INFO_RAW("\n");
++	}
++}
++
++void MixingOutput::setPwmThrustMapChannels(uint32_t pwm_channels)
++{
++	static_assert(PwmThrustMap::motor_count == actuator_motors_s::NUM_CONTROLS, "Unexpected motor count");
++	_pwm_thrust_channels = 0;
++	int32_t enable = 0;
++
++	if (!pwm_channels || param_get(param_find("VT_MAP_EN"), &enable) != 0) {
++		return;
++	}
++
++	int32_t mc_mask = 0;
++	int32_t pusher_motor = 0;
++	param_get(param_find("VT_MAP_MC"), &mc_mask);
++	param_get(param_find("VT_MAP_PSH"), &pusher_motor);
++	float ratio = 0.f;
++	param_get(param_find("VT_PSH_SCALE"), &ratio);
++	PwmThrustCurve::Knots mc{};
++	PwmThrustCurve::Knots pusher{};
++
++	for (unsigned index = 0; index < PwmThrustCurve::knot_count; ++index) {
++		char name[17];
++		mc[index] = pusher[index] = -1.f;
++		snprintf(name, sizeof(name), "VT_MC_T%u", index);
++		param_get(param_find(name), &mc[index]);
++		snprintf(name, sizeof(name), "VT_PSH_T%u", index);
++		param_get(param_find(name), &pusher[index]);
++		// The preserved table already contains the original 0.65 ratio.
++		pusher[index] *= ratio / 0.65f;
++	}
++
++	if (enable != 1) {
++		return;
++	}
++
++	if (PX4_ISFINITE(ratio) && ratio > 0.f && _pwm_thrust_map.configure(mc_mask, pusher_motor, mc, pusher)) {
++		_pwm_thrust_channels = pwm_channels;
++
++	} else {
++		PX4_WARN("%s: invalid measured PWM thrust map; using standard outputs", _param_prefix);
++	}
++}
++
++const PwmThrustCurve *MixingOutput::pwmThrustCurve(unsigned index) const
++{
++	if (!(_pwm_thrust_channels & (1u << index)) || !_functions[index]
++	    || (_reverse_output_mask & (1u << index)) || _functions[index]->reversible(_function_assignment[index])) {
++		return nullptr;
++	}
++
++	const unsigned motor_index = static_cast<unsigned>(_function_assignment[index])
++				     - static_cast<unsigned>(OutputFunction::Motor1);
++	const PwmThrustCurve *curve = _pwm_thrust_map.curveForMotor(motor_index);
++	return curve && curve->supportsRange(_min_value[index], _max_value[index]) ? curve : nullptr;
+ }
+ 
+ void MixingOutput::updateParams()
+@@ -460,6 +527,18 @@ bool MixingOutput::update()
+ 			if (_armed.armed || (_armed.prearmed && _functions[i]->allowPrearmControl())) {
+ 				outputs[i] = _functions[i]->value(_function_assignment[i]);
+ 
++				if (_armed.armed && !_armed.in_esc_calibration_mode) {
++					if (const PwmThrustCurve *curve = pwmThrustCurve(i)) {
++						const unsigned motor_index = static_cast<unsigned>(_function_assignment[i])
++									     - static_cast<unsigned>(OutputFunction::Motor1);
++						const float thrust = static_cast<FunctionMotors *>(_functions[i])->rawControl(motor_index);
++
++						if (PX4_ISFINITE(thrust) && thrust >= 0.f) {
++							outputs[i] = curve->mapControl(thrust, _min_value[i], _max_value[i]);
++						}
++					}
++				}
++
+ 			} else {
+ 				outputs[i] = NAN;
+ 			}
+diff --git a/src/lib/mixer_module/mixer_module.hpp b/src/lib/mixer_module/mixer_module.hpp
+index 4fdc0f2..afd9e90 100644
+--- a/src/lib/mixer_module/mixer_module.hpp
++++ b/src/lib/mixer_module/mixer_module.hpp
+@@ -34,6 +34,7 @@
+ #pragma once
+ 
+ #include "actuator_test.hpp"
++#include "PwmThrustMap.hpp"
+ 
+ #include "functions/FunctionActuatorSet.hpp"
+ #include "functions/FunctionConstantMax.hpp"
+@@ -161,6 +162,7 @@ public:
+ 	void unregister();
+ 
+ 	void setMaxTopicUpdateRate(unsigned max_topic_update_interval_us);
++	void setPwmThrustMapChannels(uint32_t pwm_channels);
+ 
+ 	const actuator_armed_s &armed() const { return _armed; }
+ 
+@@ -222,6 +224,7 @@ private:
+ 	void cleanupFunctions();
+ 
+ 	void initParamHandles(const uint8_t instance_start);
++	const PwmThrustCurve *pwmThrustCurve(unsigned index) const;
+ 
+ 	void limitAndUpdateOutputs(float outputs[MAX_ACTUATORS], bool has_updates);
+ 
+@@ -290,6 +293,8 @@ private:
+ 	hrt_abstime _lowrate_schedule_interval{300_ms};
+ 	ActuatorTest _actuator_test{_function_assignment};
+ 	uint32_t _reversible_mask{0}; ///< per-output bits. If set, the output is configured to be reversible (motors only)
++	uint32_t _pwm_thrust_channels{0};
++	PwmThrustMap _pwm_thrust_map;
+ 	bool _was_all_disabled{false};
+ 
+ 	uORB::SubscriptionCallbackWorkItem *_subscription_callback{nullptr}; ///< current scheduling callback
+diff --git a/src/lib/mixer_module/mixer_module_tests.cpp b/src/lib/mixer_module/mixer_module_tests.cpp
+index 7f3a6fe..81c71bc 100644
+--- a/src/lib/mixer_module/mixer_module_tests.cpp
++++ b/src/lib/mixer_module/mixer_module_tests.cpp
+@@ -537,3 +537,94 @@ TEST_F(MixerModuleTest, OutputLimitCalcSingle)
+ 	EXPECT_EQ(mixing_output.output_limit_calc_single(0, 0.075), 9); // Rounding up
+ 	EXPECT_EQ(mixing_output.output_limit_calc_single(0, 0.1), 9); // Exact value
+ }
++
++
++TEST_F(MixerModuleTest, mc_refresh_preserves_pusher_output)
++{
++	const float lift[16] = {0.344678000f, 1.305564000f, 2.732177000f, 4.497627000f, 6.996011000f, 9.570170000f, 12.856357000f, 15.905120000f, 19.121750000f, 21.930061000f, 25.439308000f, 28.793101000f, 32.834823000f, 35.403626000f, 37.972429000f, 40.541232000f};
++	const float pusher[16] = {0.145020187f, 0.528450608f, 1.118471861f, 1.894676447f, 2.811547518f, 3.949697495f, 5.260603905f, 6.594693184f, 8.413196564f, 9.773322105f, 11.586329460f, 13.388790131f, 14.822873116f, 16.419664383f, 18.192852020f, 19.654804230f};
++	std::array<param_t, 32> handles{};
++	std::array<float, 32> saved{};
++	const param_t enable_handle = param_find("VT_MAP_EN");
++	const param_t mask_handle = param_find("VT_MAP_MC");
++	const param_t pusher_handle = param_find("VT_MAP_PSH");
++	const param_t scale_handle = param_find("VT_PSH_SCALE");
++	const param_t legacy_handle = param_find("THR_MDL_FAC");
++	int32_t saved_enable = 0, saved_mask = 0, saved_pusher = 0;
++	float saved_scale = 0.f, saved_legacy = 0.f;
++	param_get(enable_handle, &saved_enable);
++	param_get(mask_handle, &saved_mask);
++	param_get(pusher_handle, &saved_pusher);
++	param_get(scale_handle, &saved_scale);
++	param_get(legacy_handle, &saved_legacy);
++	const int32_t enable = 1, mask = 15, pusher_motor = 5;
++	const float scale = 0.65f, legacy = 1.f;
++	EXPECT_EQ(param_set(enable_handle, &enable), 0);
++	EXPECT_EQ(param_set(mask_handle, &mask), 0);
++	EXPECT_EQ(param_set(pusher_handle, &pusher_motor), 0);
++	EXPECT_EQ(param_set(scale_handle, &scale), 0);
++	EXPECT_EQ(param_set(legacy_handle, &legacy), 0);
++
++	for (int index = 0; index < 16; ++index) {
++		char name[17];
++		snprintf(name, sizeof(name), "VT_MC_T%d", index);
++		handles[index] = param_find(name);
++		param_get(handles[index], &saved[index]);
++		EXPECT_EQ(param_set(handles[index], &lift[index]), 0);
++		snprintf(name, sizeof(name), "VT_PSH_T%d", index);
++		handles[index + 16] = param_find(name);
++		param_get(handles[index + 16], &saved[index + 16]);
++		EXPECT_EQ(param_set(handles[index + 16], &pusher[index]), 0);
++	}
++
++	OutputModuleTest test_module;
++	test_module.configureFunctions({
++		(int)OutputFunction::Motor5, (int)OutputFunction::Motor1, (int)OutputFunction::Motor2,
++		(int)OutputFunction::Motor3, (int)OutputFunction::Motor4, (int)OutputFunction::Motor6});
++	MixingOutput mixing_output{PARAM_PREFIX, MAX_NUM_OUTPUTS, test_module,
++			MixingOutput::SchedulingPolicy::Disabled, false, false};
++	mixing_output.setAllDisarmedValues(DISARMED_VALUE);
++	mixing_output.setAllFailsafeValues(FAILSAFE_VALUE);
++	mixing_output.setAllMinValues(1100);
++	mixing_output.setAllMaxValues(1900);
++	mixing_output.setPwmThrustMapChannels(0b011111);
++	mixing_output.updateSubscriptions(false);
++	test_module.sendActuatorArmed(false);
++	test_module.sendMotors({0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f});
++	mixing_output.update();
++	EXPECT_EQ(test_module.outputs[0], DISARMED_VALUE);
++	test_module.sendActuatorArmed(true);
++	update(mixing_output);
++	EXPECT_EQ(test_module.outputs[0], 1601);
++	EXPECT_EQ(test_module.outputs[1], 1570);
++	EXPECT_EQ(test_module.outputs[5], 1666);
++
++	for (int index = 0; index < 16; ++index) {
++		const float changed_lift = index + 1.f;
++		EXPECT_EQ(param_set(handles[index], &changed_lift), 0);
++	}
++
++	mixing_output.setPwmThrustMapChannels(0b011111);
++	test_module.sendMotors({0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f});
++	mixing_output.update();
++	EXPECT_EQ(test_module.outputs[0], 1601);
++	EXPECT_EQ(test_module.outputs[1], 1500);
++	test_module.sendActuatorArmed(true, true);
++	mixing_output.update();
++	EXPECT_EQ(test_module.outputs[0], FAILSAFE_VALUE);
++	test_module.sendActuatorArmed(true, false, true);
++	mixing_output.update();
++	EXPECT_EQ(test_module.outputs[0], DISARMED_VALUE);
++	test_module.sendActuatorArmed(false);
++	mixing_output.update();
++
++	for (unsigned index = 0; index < handles.size(); ++index) {
++		param_set(handles[index], &saved[index]);
++	}
++
++	param_set(enable_handle, &saved_enable);
++	param_set(mask_handle, &saved_mask);
++	param_set(pusher_handle, &saved_pusher);
++	param_set(scale_handle, &saved_scale);
++	param_set(legacy_handle, &saved_legacy);
++}
+diff --git a/src/lib/mixer_module/pwm_thrust_map.yaml b/src/lib/mixer_module/pwm_thrust_map.yaml
+new file mode 100644
+index 0000000..0220403
+--- /dev/null
++++ b/src/lib/mixer_module/pwm_thrust_map.yaml
+@@ -0,0 +1,344 @@
++module_name: mixer_module
++
++parameters:
++    - group: VTOL PWM Thrust Map
++      definitions:
++        VT_MAP_EN:
++            description:
++                short: Enable measured VTOL PWM thrust maps
++                long: Applies to selected unidirectional motors on standard PWM. The lift table and motor function assignments must be valid.
++            type: boolean
++            default: 0
++            reboot_required: true
++        VT_MAP_MC:
++            description:
++                short: Mask of the four lift motor functions
++                long: Bit 0 is Motor 1 through bit 11 for Motor 12. Exactly four bits must be set.
++            type: int32
++            min: 0
++            max: 4095
++            default: 0
++            reboot_required: true
++        VT_MAP_PSH:
++            description:
++                short: Pusher motor function number
++                long: Motor 1 through Motor 12. Zero is unconfigured. The pusher must be outside the lift motor mask.
++            type: int32
++            min: 0
++            max: 12
++            default: 0
++            reboot_required: true
++        VT_PSH_SCALE:
++            description:
++                short: Original pusher calibration ratio
++                long: Pusher-only correction relative to the original 0.65 ratio. The independent VT_PSH_T table stores the original pusher thrust including that ratio. Its effective multiplier is this parameter divided by 0.65.
++            type: float
++            default: 0.65
++            min: 0.01
++            max: 10.0
++            decimal: 4
++            reboot_required: true
++        VT_MC_T0:
++            description:
++                short: Single lift motor thrust at 1150 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 0.344678
++            reboot_required: true
++        VT_MC_T1:
++            description:
++                short: Single lift motor thrust at 1200 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 1.305564
++            reboot_required: true
++        VT_MC_T2:
++            description:
++                short: Single lift motor thrust at 1250 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 2.732177
++            reboot_required: true
++        VT_MC_T3:
++            description:
++                short: Single lift motor thrust at 1300 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 4.497627
++            reboot_required: true
++        VT_MC_T4:
++            description:
++                short: Single lift motor thrust at 1350 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 6.996011
++            reboot_required: true
++        VT_MC_T5:
++            description:
++                short: Single lift motor thrust at 1400 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 9.570170
++            reboot_required: true
++        VT_MC_T6:
++            description:
++                short: Single lift motor thrust at 1450 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 12.856357
++            reboot_required: true
++        VT_MC_T7:
++            description:
++                short: Single lift motor thrust at 1500 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 15.905120
++            reboot_required: true
++        VT_MC_T8:
++            description:
++                short: Single lift motor thrust at 1550 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 19.121750
++            reboot_required: true
++        VT_MC_T9:
++            description:
++                short: Single lift motor thrust at 1600 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 21.930061
++            reboot_required: true
++        VT_MC_T10:
++            description:
++                short: Single lift motor thrust at 1650 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 25.439308
++            reboot_required: true
++        VT_MC_T11:
++            description:
++                short: Single lift motor thrust at 1700 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 28.793101
++            reboot_required: true
++        VT_MC_T12:
++            description:
++                short: Single lift motor thrust at 1750 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 32.834823
++            reboot_required: true
++        VT_MC_T13:
++            description:
++                short: Single lift motor thrust at 1800 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 35.403626
++            reboot_required: true
++        VT_MC_T14:
++            description:
++                short: Single lift motor thrust at 1850 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 37.972429
++            reboot_required: true
++        VT_MC_T15:
++            description:
++                short: Single lift motor thrust at 1900 us
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 40.541232
++            reboot_required: true
++        VT_PSH_T0:
++            description:
++                short: Preserved pusher thrust at 1150 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 0.145020187
++            reboot_required: true
++        VT_PSH_T1:
++            description:
++                short: Preserved pusher thrust at 1200 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 0.528450608
++            reboot_required: true
++        VT_PSH_T2:
++            description:
++                short: Preserved pusher thrust at 1250 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 1.11847186
++            reboot_required: true
++        VT_PSH_T3:
++            description:
++                short: Preserved pusher thrust at 1300 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 1.89467645
++            reboot_required: true
++        VT_PSH_T4:
++            description:
++                short: Preserved pusher thrust at 1350 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 2.81154752
++            reboot_required: true
++        VT_PSH_T5:
++            description:
++                short: Preserved pusher thrust at 1400 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 3.94969749
++            reboot_required: true
++        VT_PSH_T6:
++            description:
++                short: Preserved pusher thrust at 1450 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 5.2606039
++            reboot_required: true
++        VT_PSH_T7:
++            description:
++                short: Preserved pusher thrust at 1500 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 6.59469318
++            reboot_required: true
++        VT_PSH_T8:
++            description:
++                short: Preserved pusher thrust at 1550 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 8.41319656
++            reboot_required: true
++        VT_PSH_T9:
++            description:
++                short: Preserved pusher thrust at 1600 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 9.77332211
++            reboot_required: true
++        VT_PSH_T10:
++            description:
++                short: Preserved pusher thrust at 1650 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 11.5863295
++            reboot_required: true
++        VT_PSH_T11:
++            description:
++                short: Preserved pusher thrust at 1700 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 13.3887901
++            reboot_required: true
++        VT_PSH_T12:
++            description:
++                short: Preserved pusher thrust at 1750 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 14.8228731
++            reboot_required: true
++        VT_PSH_T13:
++            description:
++                short: Preserved pusher thrust at 1800 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 16.4196644
++            reboot_required: true
++        VT_PSH_T14:
++            description:
++                short: Preserved pusher thrust at 1850 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 18.192852
++            reboot_required: true
++        VT_PSH_T15:
++            description:
++                short: Preserved pusher thrust at 1900 us
++                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
++            type: float
++            unit: N
++            min: 0.0
++            decimal: 6
++            default: 19.6548042
++            reboot_required: true

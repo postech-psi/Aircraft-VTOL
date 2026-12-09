@@ -1,0 +1,34 @@
+INFO  [px4] instance: 19
+INFO  [px4] assuming working directory is rootfs, no symlinks needed.
+
+______  __   __    ___ 
+| ___ \ \ \ / /   /   |
+| |_/ /  \ V /   / /| |
+|  __/   /   \  / /_| |
+| |     / /^\ \ \___  |
+\_|     \/   \/     |_/
+
+px4 starting.
+
+INFO  [px4] startup script: /bin/sh /tmp/psi-dtc-smoke-lu2ttxci/rc.empty 19
+INFO  [px4] Startup script returned successfully
+pxh> [2Kpxh> u[2Kpxh> uo[2Kpxh> uor[2Kpxh> uorb[2Kpxh> uorb [2Kpxh> uorb s[2Kpxh> uorb st[2Kpxh> uorb sta[2Kpxh> uorb star[2Kpxh> uorb start
+WARN  [uORB] already loaded
+pxh> [2Kpxh> p[2Kpxh> pa[2Kpxh> par[2Kpxh> para[2Kpxh> param[2Kpxh> param [2Kpxh> param s[2Kpxh> param se[2Kpxh> param set[2Kpxh> param set [2Kpxh> param set V[2Kpxh> param set VT[2Kpxh> param set VT_[2Kpxh> param set VT_D[2Kpxh> param set VT_DT[2Kpxh> param set VT_DTC[2Kpxh> param set VT_DTC_[2Kpxh> param set VT_DTC_E[2Kpxh> param set VT_DTC_EN[2Kpxh> param set VT_DTC_EN [2Kpxh> param set VT_DTC_EN 1
+  VT_DTC_EN: curr: 0 -> new: 1
+pxh> [2Kpxh> p[2Kpxh> pa[2Kpxh> par[2Kpxh> para[2Kpxh> param[2Kpxh> param [2Kpxh> param s[2Kpxh> param se[2Kpxh> param set[2Kpxh> param set [2Kpxh> param set V[2Kpxh> param set VT[2Kpxh> param set VT_[2Kpxh> param set VT_D[2Kpxh> param set VT_DT[2Kpxh> param set VT_DTC[2Kpxh> param set VT_DTC_[2Kpxh> param set VT_DTC_S[2Kpxh> param set VT_DTC_SF[2Kpxh> param set VT_DTC_SF_[2Kpxh> param set VT_DTC_SF_E[2Kpxh> param set VT_DTC_SF_EN[2Kpxh> param set VT_DTC_SF_EN [2Kpxh> param set VT_DTC_SF_EN 1
+  VT_DTC_SF_EN: curr: 0 -> new: 1
+pxh> [2Kpxh> p[2Kpxh> pa[2Kpxh> par[2Kpxh> para[2Kpxh> param[2Kpxh> param [2Kpxh> param s[2Kpxh> param sh[2Kpxh> param sho[2Kpxh> param show[2Kpxh> param show [2Kpxh> param show V[2Kpxh> param show VT[2Kpxh> param show VT_[2Kpxh> param show VT_D[2Kpxh> param show VT_DT[2Kpxh> param show VT_DTC[2Kpxh> param show VT_DTC*
+Symbols: x = used, + = saved, * = unsaved
+x * VT_DTC_EN [0,1762] : 1
+x * VT_DTC_SF_EN [1,1768] : 1
+
+ 2/1847 parameters used.
+pxh> [2Kpxh> v[2Kpxh> vt[2Kpxh> vto[2Kpxh> vtol[2Kpxh> vtol_[2Kpxh> vtol_a[2Kpxh> vtol_at[2Kpxh> vtol_att[2Kpxh> vtol_att_[2Kpxh> vtol_att_c[2Kpxh> vtol_att_co[2Kpxh> vtol_att_con[2Kpxh> vtol_att_cont[2Kpxh> vtol_att_contr[2Kpxh> vtol_att_contro[2Kpxh> vtol_att_control[2Kpxh> vtol_att_control [2Kpxh> vtol_att_control s[2Kpxh> vtol_att_control st[2Kpxh> vtol_att_control sta[2Kpxh> vtol_att_control star[2Kpxh> vtol_att_control start
+pxh> [2Kpxh> v[2Kpxh> vt[2Kpxh> vto[2Kpxh> vtol[2Kpxh> vtol_[2Kpxh> vtol_a[2Kpxh> vtol_at[2Kpxh> vtol_att[2Kpxh> vtol_att_[2Kpxh> vtol_att_c[2Kpxh> vtol_att_co[2Kpxh> vtol_att_con[2Kpxh> vtol_att_cont[2Kpxh> vtol_att_contr[2Kpxh> vtol_att_contro[2Kpxh> vtol_att_control[2Kpxh> vtol_att_control [2Kpxh> vtol_att_control s[2Kpxh> vtol_att_control st[2Kpxh> vtol_att_control sta[2Kpxh> vtol_att_control stat[2Kpxh> vtol_att_control statu[2Kpxh> vtol_att_control status
+INFO  [vtol_att_control] running
+pxh> [2Kpxh> v[2Kpxh> vt[2Kpxh> vto[2Kpxh> vtol[2Kpxh> vtol_[2Kpxh> vtol_a[2Kpxh> vtol_at[2Kpxh> vtol_att[2Kpxh> vtol_att_[2Kpxh> vtol_att_c[2Kpxh> vtol_att_co[2Kpxh> vtol_att_con[2Kpxh> vtol_att_cont[2Kpxh> vtol_att_contr[2Kpxh> vtol_att_contro[2Kpxh> vtol_att_control[2Kpxh> vtol_att_control [2Kpxh> vtol_att_control s[2Kpxh> vtol_att_control st[2Kpxh> vtol_att_control sto[2Kpxh> vtol_att_control stop
+ERROR [vtol_att_control] timeout, forcing stop
+Command 'vtol_att_control' failed, returned -1.
+pxh> [2Kpxh> s[2Kpxh> sh[2Kpxh> shu[2Kpxh> shut[2Kpxh> shutd[2Kpxh> shutdo[2Kpxh> shutdow[2Kpxh> shutdown
+Exiting NOW.

@@ -1,0 +1,77 @@
+--- a/src/modules/flight_mode_manager/tasks/Auto/FlightTaskAuto.cpp
++++ b/src/modules/flight_mode_manager/tasks/Auto/FlightTaskAuto.cpp
+@@ -78,6 +78,8 @@
+ 	_is_emergency_braking_active = false;
+ 	_time_last_cruise_speed_override = 0;
+ 	_land_descent_paused = false;
++	_land_descent_pause_started = 0;
++	_land_descent_pause_bypassed = false;
+ 
+ 	return ret;
+ }
+@@ -246,6 +248,8 @@
+ 
+ 	if (_type_previous != WaypointType::land) {
+ 		_land_descent_paused = false;
++		_land_descent_pause_started = 0;
++		_land_descent_pause_bypassed = false;
+ 
+ 		// initialize yaw and xy-position
+ 		_land_heading = _yaw_setpoint;
+@@ -306,6 +310,9 @@
+ 	constexpr float pause_error_m = 2.0f;
+ 	constexpr float resume_error_m = 0.5f;
+ 	constexpr float resume_speed_m_s = 0.3f;
++	constexpr float force_resume_error_m = 10.0f;
++	constexpr hrt_abstime max_pause_us = 10000000; // 10 seconds
++	const hrt_abstime now = hrt_absolute_time();
+ 
+ 	// Use the final landing target after any RC-assisted adjustment.
+ 	const Vector2f target_xy(_land_position(0), _land_position(1));
+@@ -317,19 +324,33 @@
+ 		current_xy.isAllFinite() &&
+ 		velocity_xy.isAllFinite();
+ 
+-	if (xy_valid) {
+-		const float error_xy = (target_xy - current_xy).norm();
++	// A forced resume remains active until the next landing/task activation.
++	// Otherwise the next control cycle could immediately pause descent again.
++	const bool pause_timed_out = _land_descent_paused
++				     && (now - _land_descent_pause_started >= max_pause_us);
++	const bool error_limit_reached = target_xy.isAllFinite() && current_xy.isAllFinite()
++					 && Vector2f(target_xy - current_xy).norm() >= force_resume_error_m;
++
++	if (pause_timed_out || error_limit_reached) {
++		_land_descent_paused = false;
++		_land_descent_pause_started = 0;
++		_land_descent_pause_bypassed = true;
++
++	} else if (xy_valid && !_land_descent_pause_bypassed) {
++		const float error_xy = Vector2f(target_xy - current_xy).norm();
+ 		const float speed_xy = velocity_xy.norm();
+ 
+ 		if (!_land_descent_paused && error_xy >= pause_error_m) {
+ 			// Keep correcting XY, but request zero vertical speed.
+ 			_land_descent_paused = true;
++			_land_descent_pause_started = now;
+ 
+ 		} else if (_land_descent_paused &&
+ 			   error_xy <= resume_error_m &&
+ 			   speed_xy <= resume_speed_m_s) {
+-			// Resume only after both position and speed have settled.
++			// Normal resume after both position and speed have settled.
+ 			_land_descent_paused = false;
++			_land_descent_pause_started = 0;
+ 		}
+ 	}
+ 
+--- a/src/modules/flight_mode_manager/tasks/Auto/FlightTaskAuto.hpp
++++ b/src/modules/flight_mode_manager/tasks/Auto/FlightTaskAuto.hpp
+@@ -212,4 +212,6 @@
+ 
+ 	// Pause automatic descent until horizontal error and velocity recover.
+ 	bool _land_descent_paused{false};
+-};
++	bool _land_descent_pause_bypassed{false};
++	hrt_abstime _land_descent_pause_started{0};
++};

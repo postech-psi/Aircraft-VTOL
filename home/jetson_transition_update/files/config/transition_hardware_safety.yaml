@@ -1,0 +1,26 @@
+safety:
+  ros__parameters:
+    require_dtc_safety: true
+    # Gravity-compensated acceleration vector magnitude, NOT raw IMU |a|.
+    max_extra_acceleration_g: 0.3
+    abort_extra_acceleration_g: 0.4
+    # These are model bounds for necessary-distance screening. Validate actual
+    # airframe braking/acceleration; a passing check does not prove feasibility.
+    transition_max_deceleration_mps2: 2.0
+    transition_max_acceleration_mps2: 2.0
+    transition_reaction_s: 0.5
+    transition_distance_margin_m: 10.0
+    transition_completion_s: 1.0
+    # Set a conservative measured tailwind bound for FRONT distance assessment.
+    transition_tailwind_bound_mps: 0.0
+    emergency_return_speed_mps: 3.0
+    emergency_vertical_speed_mps: 0.6
+    # Combined XYZ acceleration/jerk budget, not independent per-axis limits.
+    emergency_acceleration_mps2: 2.0
+    emergency_jerk_mps3: 2.0
+    emergency_min_height_m: 5.0
+    emergency_max_height_m: 60.0
+    emergency_return_radius_m: 400.0
+    emergency_mc_timeout_s: 20.0
+    emergency_brake_timeout_s: 40.0
+    emergency_return_timeout_s: 240.0

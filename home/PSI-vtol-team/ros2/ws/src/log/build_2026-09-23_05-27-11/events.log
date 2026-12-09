@@ -1,0 +1,102 @@
+[0.000000] (-) TimerEvent: {}
+[0.001150] (-) JobUnselected: {'identifier': 'drone_bringup'}
+[0.001402] (-) JobUnselected: {'identifier': 'drone_interfaces'}
+[0.001491] (-) JobUnselected: {'identifier': 'drone_vision'}
+[0.001620] (-) JobUnselected: {'identifier': 'px4_msgs'}
+[0.001695] (drone_control) JobQueued: {'identifier': 'drone_control', 'dependencies': OrderedDict([('px4_msgs', '/workspace/ros2/ws/src/install/px4_msgs')])}
+[0.001747] (drone_dashboard) JobQueued: {'identifier': 'drone_dashboard', 'dependencies': OrderedDict([('px4_msgs', '/workspace/ros2/ws/src/install/px4_msgs')])}
+[0.001789] (drone_control) JobStarted: {'identifier': 'drone_control'}
+[0.017313] (drone_dashboard) JobStarted: {'identifier': 'drone_dashboard'}
+[0.099569] (-) TimerEvent: {}
+[0.200203] (-) TimerEvent: {}
+[0.300684] (-) TimerEvent: {}
+[0.401326] (-) TimerEvent: {}
+[0.501818] (-) TimerEvent: {}
+[0.602424] (-) TimerEvent: {}
+[0.703316] (-) TimerEvent: {}
+[0.803905] (-) TimerEvent: {}
+[0.904519] (-) TimerEvent: {}
+[1.005152] (-) TimerEvent: {}
+[1.105963] (-) TimerEvent: {}
+[1.206823] (-) TimerEvent: {}
+[1.307370] (-) TimerEvent: {}
+[1.407924] (-) TimerEvent: {}
+[1.508480] (-) TimerEvent: {}
+[1.609010] (-) TimerEvent: {}
+[1.709587] (-) TimerEvent: {}
+[1.810192] (-) TimerEvent: {}
+[1.910587] (-) TimerEvent: {}
+[2.011063] (-) TimerEvent: {}
+[2.111658] (-) TimerEvent: {}
+[2.212242] (-) TimerEvent: {}
+[2.312800] (-) TimerEvent: {}
+[2.413432] (-) TimerEvent: {}
+[2.437321] (drone_control) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/workspace/ros2/ws/src/build/drone_control/build', '--no-deps', 'symlink_data'], 'cwd': '/workspace/ros2/ws/src/build/drone_control', 'env': {'HOSTNAME': 'ubuntu', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/workspace/ros2/ws/install/px4_msgs/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib:/usr/local/cuda/lib64:', 'HOME': '/root', 'OLDPWD': '/workspace/ros2/ws', 'FASTDDS_BUILTIN_TRANSPORTS': 'UDPv4', 'PYTHONUNBUFFERED': '1', 'ROS_PYTHON_VERSION': '3', 'YOLO_DEVICE': 'cuda', 'COLCON_PREFIX_PATH': '/workspace/ros2/ws/install', 'ROS_DISTRO': 'humble', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'NVIDIA_DRIVER_CAPABILITIES': 'compute,utility', 'TERM': 'xterm', 'ROS_LOCALHOST_ONLY': '0', 'PATH': '/opt/ros/humble/bin:/usr/local/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'en_US.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_fastrtps_cpp', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/workspace/ros2/ws/install/drone_bringup:/workspace/ros2/ws/install/drone_control:/workspace/ros2/ws/install/px4_msgs:/workspace/ros2/ws/install/drone_vision:/workspace/ros2/ws/install/drone_interfaces:/opt/ros/humble', 'DEBIAN_FRONTEND': 'noninteractive', 'PWD': '/workspace/ros2/ws/src/build/drone_control', 'LC_ALL': 'en_US.UTF-8', 'CUDA_HOME': '/usr/local/cuda', 'PYTHONPATH': '/workspace/ros2/ws/src/build/drone_control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspace/ros2/ws/src/install/drone_control/lib/python3.10/site-packages:/workspace/ros2/ws/build/drone_bringup:/workspace/ros2/ws/install/drone_bringup/lib/python3.10/site-packages:/workspace/ros2/ws/install/drone_control/lib/python3.10/site-packages:/workspace/ros2/ws/install/px4_msgs/local/lib/python3.10/dist-packages:/workspace/ros2/ws/install/drone_vision/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'NVIDIA_VISIBLE_DEVICES': 'all', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/workspace/ros2/ws/install/px4_msgs:/workspace/ros2/ws/install/drone_interfaces'}, 'shell': False}
+[2.450008] (drone_dashboard) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/workspace/ros2/ws/src/build/drone_dashboard/build', '--no-deps', 'symlink_data'], 'cwd': '/workspace/ros2/ws/src/build/drone_dashboard', 'env': {'HOSTNAME': 'ubuntu', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/workspace/ros2/ws/install/px4_msgs/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib:/usr/local/cuda/lib64:', 'HOME': '/root', 'OLDPWD': '/workspace/ros2/ws', 'FASTDDS_BUILTIN_TRANSPORTS': 'UDPv4', 'PYTHONUNBUFFERED': '1', 'ROS_PYTHON_VERSION': '3', 'YOLO_DEVICE': 'cuda', 'COLCON_PREFIX_PATH': '/workspace/ros2/ws/install', 'ROS_DISTRO': 'humble', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'NVIDIA_DRIVER_CAPABILITIES': 'compute,utility', 'TERM': 'xterm', 'ROS_LOCALHOST_ONLY': '0', 'PATH': '/opt/ros/humble/bin:/usr/local/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'en_US.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_fastrtps_cpp', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:', 'ROS_DOMAIN_ID': '0', 'AMENT_PREFIX_PATH': '/workspace/ros2/ws/install/drone_bringup:/workspace/ros2/ws/install/drone_control:/workspace/ros2/ws/install/px4_msgs:/workspace/ros2/ws/install/drone_vision:/workspace/ros2/ws/install/drone_interfaces:/opt/ros/humble', 'DEBIAN_FRONTEND': 'noninteractive', 'PWD': '/workspace/ros2/ws/src/build/drone_dashboard', 'LC_ALL': 'en_US.UTF-8', 'CUDA_HOME': '/usr/local/cuda', 'PYTHONPATH': '/workspace/ros2/ws/src/build/drone_dashboard/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspace/ros2/ws/src/install/drone_dashboard/lib/python3.10/site-packages:/workspace/ros2/ws/build/drone_bringup:/workspace/ros2/ws/install/drone_bringup/lib/python3.10/site-packages:/workspace/ros2/ws/install/drone_control/lib/python3.10/site-packages:/workspace/ros2/ws/install/px4_msgs/local/lib/python3.10/dist-packages:/workspace/ros2/ws/install/drone_vision/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'NVIDIA_VISIBLE_DEVICES': 'all', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/workspace/ros2/ws/install/px4_msgs:/workspace/ros2/ws/install/drone_interfaces'}, 'shell': False}
+[2.513563] (-) TimerEvent: {}
+[2.614153] (-) TimerEvent: {}
+[2.714754] (-) TimerEvent: {}
+[2.786674] (drone_dashboard) StderrLine: {'line': b"/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/dist.py:289: UserWarning: Unknown distribution option: 'tests_require'\n"}
+[2.787156] (drone_dashboard) StderrLine: {'line': b'  warnings.warn(msg)\n'}
+[2.814863] (-) TimerEvent: {}
+[2.915349] (-) TimerEvent: {}
+[3.009825] (drone_control) StdoutLine: {'line': b'running develop\n'}
+[3.014344] (drone_dashboard) StdoutLine: {'line': b'running develop\n'}
+[3.015401] (-) TimerEvent: {}
+[3.036640] (drone_control) StderrLine: {'line': b'Traceback (most recent call last):\n'}
+[3.037045] (drone_control) StderrLine: {'line': b'  File "/workspace/ros2/ws/src/build/drone_control/setup.py", line 7, in <module>\n'}
+[3.037228] (drone_control) StderrLine: {'line': b'    setup(\n'}
+[3.037381] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/__init__.py", line 117, in setup\n'}
+[3.037500] (drone_control) StderrLine: {'line': b'    return distutils.core.setup(**attrs)\n'}
+[3.037638] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/core.py", line 186, in setup\n'}
+[3.037785] (drone_control) StderrLine: {'line': b'    return run_commands(dist)\n'}
+[3.037954] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/core.py", line 202, in run_commands\n'}
+[3.038099] (drone_control) StderrLine: {'line': b'    dist.run_commands()\n'}
+[3.038238] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/dist.py", line 1002, in run_commands\n'}
+[3.038342] (drone_control) StderrLine: {'line': b'    self.run_command(cmd)\n'}
+[3.038439] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/dist.py", line 1104, in run_command\n'}
+[3.038583] (drone_control) StderrLine: {'line': b'    super().run_command(command)\n'}
+[3.038688] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/dist.py", line 1020, in run_command\n'}
+[3.038787] (drone_control) StderrLine: {'line': b'    cmd_obj.ensure_finalized()\n'}
+[3.038884] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/cmd.py", line 135, in ensure_finalized\n'}
+[3.038980] (drone_control) StderrLine: {'line': b'    self.finalize_options()\n'}
+[3.039076] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/command/develop.py", line 51, in finalize_options\n'}
+[3.039172] (drone_control) StderrLine: {'line': b'    easy_install.finalize_options(self)\n'}
+[3.039267] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/command/easy_install.py", line 251, in finalize_options\n'}
+[3.039363] (drone_control) StderrLine: {'line': b"    'dist_fullname': self.distribution.get_fullname(),\n"}
+[3.039486] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_core_metadata.py", line 275, in get_fullname\n'}
+[3.039583] (drone_control) StderrLine: {'line': b'    return _distribution_fullname(self.get_name(), self.get_version())\n'}
+[3.039679] (drone_control) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_core_metadata.py", line 293, in _distribution_fullname\n'}
+[3.039776] (drone_control) StderrLine: {'line': b'    canonicalize_version(version, strip_trailing_zero=False),\n'}
+[3.039871] (drone_control) StderrLine: {'line': b"TypeError: canonicalize_version() got an unexpected keyword argument 'strip_trailing_zero'\n"}
+[3.040759] (drone_dashboard) StderrLine: {'line': b'Traceback (most recent call last):\n'}
+[3.041017] (drone_dashboard) StderrLine: {'line': b'  File "/workspace/ros2/ws/src/build/drone_dashboard/setup.py", line 23, in <module>\n'}
+[3.041128] (drone_dashboard) StderrLine: {'line': b'    setup(\n'}
+[3.041287] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/__init__.py", line 117, in setup\n'}
+[3.041389] (drone_dashboard) StderrLine: {'line': b'    return distutils.core.setup(**attrs)\n'}
+[3.041546] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/core.py", line 186, in setup\n'}
+[3.041648] (drone_dashboard) StderrLine: {'line': b'    return run_commands(dist)\n'}
+[3.041803] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/core.py", line 202, in run_commands\n'}
+[3.041995] (drone_dashboard) StderrLine: {'line': b'    dist.run_commands()\n'}
+[3.042188] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/dist.py", line 1002, in run_commands\n'}
+[3.042342] (drone_dashboard) StderrLine: {'line': b'    self.run_command(cmd)\n'}
+[3.042442] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/dist.py", line 1104, in run_command\n'}
+[3.042587] (drone_dashboard) StderrLine: {'line': b'    super().run_command(command)\n'}
+[3.042687] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/dist.py", line 1020, in run_command\n'}
+[3.042783] (drone_dashboard) StderrLine: {'line': b'    cmd_obj.ensure_finalized()\n'}
+[3.042878] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/cmd.py", line 135, in ensure_finalized\n'}
+[3.042972] (drone_dashboard) StderrLine: {'line': b'    self.finalize_options()\n'}
+[3.043077] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/command/develop.py", line 51, in finalize_options\n'}
+[3.043173] (drone_dashboard) StderrLine: {'line': b'    easy_install.finalize_options(self)\n'}
+[3.043267] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/command/easy_install.py", line 251, in finalize_options\n'}
+[3.043362] (drone_dashboard) StderrLine: {'line': b"    'dist_fullname': self.distribution.get_fullname(),\n"}
+[3.043455] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_core_metadata.py", line 275, in get_fullname\n'}
+[3.043550] (drone_dashboard) StderrLine: {'line': b'    return _distribution_fullname(self.get_name(), self.get_version())\n'}
+[3.043644] (drone_dashboard) StderrLine: {'line': b'  File "/usr/local/lib/python3.10/dist-packages/setuptools/_core_metadata.py", line 293, in _distribution_fullname\n'}
+[3.043738] (drone_dashboard) StderrLine: {'line': b'    canonicalize_version(version, strip_trailing_zero=False),\n'}
+[3.043832] (drone_dashboard) StderrLine: {'line': b"TypeError: canonicalize_version() got an unexpected keyword argument 'strip_trailing_zero'\n"}
+[3.115600] (-) TimerEvent: {}
+[3.126338] (drone_control) CommandEnded: {'returncode': 1}
+[3.127153] (drone_control) JobEnded: {'identifier': 'drone_control', 'rc': 1}
+[3.132602] (drone_dashboard) JobEnded: {'identifier': 'drone_dashboard', 'rc': 'SIGINT'}
+[3.144508] (-) EventReactorShutdown: {}

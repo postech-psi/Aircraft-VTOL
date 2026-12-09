@@ -1,0 +1,15 @@
+[console_scripts]
+generator_tracking = drone_control.generator_tracking:main
+mission_manager = drone_control.supervision:main
+precision_landing_controller = drone_control.precision_landing_controller:main
+precision_landing_test_input = drone_control.precision_landing_test_input:main
+precision_mission_controller = drone_control.precision_mission_controller:main
+q_generator_tracking = drone_control.q_generator_tracking:main
+q_precision_landing_test_input = drone_control.q_precision_landing_test_input:main
+q_safety = drone_control.q_safety:main
+q_setpoint_mux = drone_control.q_setpoint_mux:main
+q_supervision = drone_control.q_supervision:main
+q_vertiport_tracking = drone_control.q_vertiport_tracking:main
+q_wp1_test = drone_control.q_wp1_test:main
+setpoint_mux = drone_control.setpoint_mux:main
+vertiport_tracking = drone_control.vertiport_tracking:main

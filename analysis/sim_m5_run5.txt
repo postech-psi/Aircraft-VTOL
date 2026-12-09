@@ -1,0 +1,75 @@
+SITL DDS: domain 77, UDP 8898
+ready=READY status=WAIT_START
+START sent
+t+10s TAKEOFF
+t+20s 
+t+30s 
+t+40s 
+t+50s 
+t+60s 
+t+70s 
+t+80s 
+t+90s 
+t+100s 
+t+110s 
+t+120s 
+t+130s 
+t+140s 
+t+150s 
+t+160s 
+t+170s 
+t+180s 
+t+190s 
+t+200s 
+t+210s 
+t+220s 
+t+230s 
+t+240s 
+t+250s 
+t+260s 
+t+270s 
+t+280s 
+t+290s 
+t+300s 
+=== mission/safety log
+[safety-1] [INFO] [1796398283.292757593] [safety]: Safety monitor started: VTOL G/corridor monitoring and MC return-home landing enabled; PX4 retains motor blending and auto-disarm.
+[sitl_uturn-3] [INFO] [1796398309.206107605] [mission_test_tr]: PRESTREAM
+[safety-1] [WARN] [1796398310.758272260] [safety]: PX4 accepted ARM_DISARM command.
+[safety-1] [WARN] [1796398310.889955703] [safety]: Emergency ground reference captured at ARM: ground_z_ned=-0.211
+[safety-1] [INFO] [1796398310.891460215] [safety]: Vehicle armed. Safety monitoring grace period started.
+[sitl_uturn-3] [INFO] [1796398312.082953420] [mission_test_tr]: TAKEOFF
+[sitl_uturn-3] [INFO] [1796398321.631500086] [mission_test_tr]: ALIGN
+[sitl_uturn-3] [INFO] [1796398322.731338430] [mission_test_tr]: TRANSITION_FRONT
+[safety-1] [WARN] [1796398322.786456393] [safety]: DTC advisory only, not blocking: DTC_LONGITUDINAL_STATE_UNAVAILABLE
+[safety-1] [FATAL] [1796398323.938186490] [safety]: Emergency landing triggered: DTC_FIRMWARE_RECOVERY|3
+[safety-1] [ERROR] [1796398323.940479807] [safety]: Mission FAILSAFE requested: DTC_FIRMWARE_RECOVERY|3
+[sitl_uturn-3] [INFO] [1796398323.941731886] [mission_test_tr]: FAILED
+[safety-1] [ERROR] [1796398323.944082065] [safety]: Emergency NAV_LAND command sent.
+[safety-1] [WARN] [1796398323.959666247] [safety]: PX4 accepted NAV_LAND command.
+[safety-1] [ERROR] [1796398324.485849137] [safety]: Emergency NAV_LAND command sent.
+[safety-1] [WARN] [1796398324.498547453] [safety]: PX4 accepted NAV_LAND command.
+[safety-1] [ERROR] [1796398325.036063865] [safety]: Emergency NAV_LAND command sent.
+[safety-1] [WARN] [1796398325.049131352] [safety]: PX4 accepted NAV_LAND command.
+[safety-1] [ERROR] [1796398325.539523321] [safety]: Emergency NAV_LAND command sent.
+[safety-1] [WARN] [1796398325.550675428] [safety]: PX4 accepted NAV_LAND command.
+[safety-1] [ERROR] [1796398326.086354183] [safety]: Emergency NAV_LAND command sent.
+[safety-1] [WARN] [1796398326.101232546] [safety]: PX4 accepted NAV_LAND command.
+[safety-1] [WARN] [1796398342.387285539] [safety]: Emergency landing finished: vehicle is DISARMED.
+=== px4 log (transition/failsafe)
+  VT_DTC_JERK: curr: 0.6000 -> new: 0.9000
+  VT_DTC_EN: curr: 0 -> new: 1
+  VT_DTC_ESC_REQ: curr: 1 -> new: 0
+  VT_DTC_SLEW: curr: 0.3000 -> new: 0.4500
+  VT_DTC_SF_EN: curr: 0 -> new: 1
+  COM_DISARM_PRFLT: curr: 10.0000 -> new: 60.0000
+INFO  [commander] [32mReady for takeoff![0m
+INFO  [uxrce_dds_client] successfully created rt/fmu/out/failsafe_flags data writer, topic id: 91
+INFO  [commander] Takeoff detected	
+INFO  [commander] Landing at current position	
+INFO  [commander] Landing at current position	
+INFO  [commander] Landing at current position	
+INFO  [commander] Landing at current position	
+INFO  [commander] Landing at current position	
+INFO  [commander] Landing detected	
+INFO  [commander] Disarmed by landing	
+bag=/workspace/ros2/flight_bags/SIM_m5_20261205_003122

@@ -1,0 +1,80 @@
+[mission_selector-1] [ros2-4] [INFO] [1796396672.490634943] [rosbag2_recorder]: Subscribed to topic '/fmu/out/vehicle_status_v1'            
+[mission_selector-1] [ros2-4] [INFO] [1796396672.493371388] [rosbag2_recorder]: Subscribed to topic '/fmu/out/battery_status_v1'            
+[mission_selector-1] [ros2-4] [INFO] [1796396672.495631010] [rosbag2_recorder]: Subscribed to topic '/fmu/out/wind'                         
+[mission_selector-1] [INFO] [1796396672.848544482] [mission_start_router]: Safety READY               
+[mission_selector-1] [WARN] [1796396711.176602101] [mission_start_router]: BUSY 5                     
+[mission_selector-1] [WARN] [1796396736.017663731] [mission_start_router]: Start blocked by pose: WAIT_TELEMETRY|GROUND_YAW_STABILIZING     
+[mission_selector-1] [INFO] [1796396740.276990092] [mission_start_router]: 5 시작 명령 전달                     
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796396740.356518909] [mission_test_tr]: PRESTREAM                  
+[mission_selector-1] [setpoint_mux-2] [INFO] [1796396740.361748065] [setpoint_mux]: Mux source changed: HOLD -> GENERATOR                   
+[mission_selector-1] [safety-1] [WARN] [1796396741.838274194] [safety]: PX4 accepted ARM_DISARM command.        
+[mission_selector-1] [safety-1] [WARN] [1796396741.842896568] [safety]: Emergency ground reference captured at ARM: ground_z_ned=1.713      
+[mission_selector-1] [safety-1] [INFO] [1796396741.844304030] [safety]: Vehicle armed. Safety monitoring grace period started.              
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796396741.871670959] [mission_test_tr]: TAKEOFF                    
+[mission_selector-1] [WARN] [1796396741.899229098] [mission_start_router]: Start blocked by safety: BLOCKED|ALLOCATOR_STATUS_NOT_READY      
+[mission_selector-1] [INFO] [1796396742.998915448] [mission_start_router]: Safety READY                         
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796396751.620244296] [mission_test_tr]: ALIGN                      
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796396752.719186189] [mission_test_tr]: TRANSITION_FRONT           
+[mission_selector-1] [safety-1] [WARN] [1796396752.800432935] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [INFO] [1796396752.839930731] [mission_start_router]: 정천이 시작 (PX4)                    
+[mission_selector-1] [safety-1] [FATAL] [1796396752.906732206] [safety]: Emergency landing triggered: DTC_FIRMWARE_RECOVERY|5               
+[mission_selector-1] [safety-1] [ERROR] [1796396752.909134503] [safety]: Mission FAILSAFE requested: DTC_FIRMWARE_RECOVERY|5                
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796396752.910439241] [mission_test_tr]: FAILED                     
+[mission_selector-1] [INFO] [1796396752.927609961] [mission_start_router]: 역천이 시작 (PX4)                    
+[mission_selector-1] [safety-1] [WARN] [1796396752.998834506] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396753.048568916] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396753.549791486] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396753.598558008] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396753.748375893] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396753.799266458] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396754.447212604] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [safety-1] [WARN] [1796396755.347238599] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396755.398049229] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396755.547940062] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [safety-1] [WARN] [1796396756.447147507] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396756.497809268] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396756.698533334] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [safety-1] [WARN] [1796396756.948597078] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396756.997859504] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396757.197992382] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396757.248755207] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396757.399910631] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [safety-1] [WARN] [1796396757.598669936] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396757.648199962] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396757.848738365] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396757.898604856] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396757.998708737] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [safety-1] [WARN] [1796396758.248811165] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396758.298602327] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396758.447880544] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396758.498846197] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396758.698609947] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [safety-1] [WARN] [1796396758.898623054] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396758.948855742] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396759.348981658] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396759.398211610] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396759.549610262] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396759.598440130] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396759.798252789] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [safety-1] [WARN] [1796396759.998231600] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396760.049181609] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396760.198391358] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [safety-1] [WARN] [1796396760.948729375] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396760.998644356] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396761.148490433] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396761.198763803] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396761.447975727] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_INPUT_CHANGED          
+[mission_selector-1] [safety-1] [WARN] [1796396761.498817862] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396761.648455096] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [safety-1] [WARN] [1796396762.350395990] [safety]: DTC advisory only, not blocking: DTC_COMPUTE_PENDING                
+[mission_selector-1] [safety-1] [WARN] [1796396762.398807668] [safety]: DTC advisory only, not blocking: DTC_NO_ROBUST_POLICY_WITNESS       
+[mission_selector-1] [WARN] [1796396770.950647874] [mission_start_router]: Start blocked by safety: BLOCKED|ALLOCATOR_STATUS_NOT_READY      
+[mission_selector-1] [INFO] [1796396771.050345178] [mission_start_router]: Safety READY                         
+[mission_selector-1] [safety-1] [WARN] [1796396775.907051707] [safety]: Emergency landing finished: vehicle is DISARMED.                    
+[mission_selector-1] [WARN] [1796396775.949837526] [mission_start_router]: Start blocked by safety: BLOCKED|ALLOCATOR_STATUS_NOT_READY      
+[mission_selector-1] [INFO] [1796396776.037111654] [mission_start_router]: 역천이 완료 (PX4)                    
+[mission_selector-1] [INFO] [1796396776.276980752] [mission_start_router]: 착지 및 무장 해제 확인               
+[mission_selector-1] [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)                                  
+[mission_selector-1] [ros2-4] [INFO] [1796396776.337227985] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while                        
+[mission_selector-1] [ros2-4] [INFO] [1796396776.345906416] [rosbag2_recorder]: Event publisher thread: Exiting 
+[mission_selector-1] [ros2-4] [INFO] [1796396776.346112699] [rosbag2_recorder]: Recording stopped               

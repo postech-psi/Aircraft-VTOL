@@ -1,0 +1,94 @@
+1796394468.4074988 [INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-04-14-27-48-405382-ubuntu-461
+1796394468.4078276 [INFO] [launch]: Default logging verbosity is set to INFO
+1796394468.4856591 [INFO] [launch.user]: 미션 5 / 기체 모델 SIM_UNVALIDATED_reality_vtol_1119_4p4kg
+1796394468.5007257 [INFO] [safety-1]: process started with pid [462]
+1796394468.5011284 [INFO] [setpoint_mux-2]: process started with pid [464]
+1796394468.5013607 [INFO] [sitl_uturn-3]: process started with pid [466]
+1796394506.6454997 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1796394506.6532433 [INFO] [sitl_uturn-3]: sending signal 'SIGINT' to process[sitl_uturn-3]
+1796394506.6551218 [INFO] [setpoint_mux-2]: sending signal 'SIGINT' to process[setpoint_mux-2]
+1796394506.6570718 [INFO] [safety-1]: sending signal 'SIGINT' to process[safety-1]
+1796394506.9539852 [INFO] [sitl_uturn-3]: process has finished cleanly [pid 466]
+1796394506.9695685 [INFO] [setpoint_mux-2]: process has finished cleanly [pid 464]
+1796394507.0245216 [INFO] [safety-1]: process has finished cleanly [pid 462]
+1796393911.3696241 [INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-04-14-18-31-367633-ubuntu-293
+1796393911.3699355 [INFO] [launch]: Default logging verbosity is set to INFO
+1796393911.3751147 [INFO] [mission_selector-1]: process started with pid [294]
+######## mission:0.0
+psi@ubuntu:~$ cd ~/PSI-vtol-team/jetson     
+docker compose -f compose.jetson.yaml up -d 
+docker exec -it ros2-vision bash            
+WARN[0000] The "DISPLAY" variable is not set. Defaulting to a blank string.             
+[+] up 2/2            
+ ✔ Container microxrce-agent Running                                                0.0s
+ ✔ Container ros2-vision     Running                                                0.0s
+root@ubuntu:/workspace/ros2# source /opt/ros/humble/setup.bash && source /workspace/ros2/ws/install_v117/setup.bash                     
+root@ubuntu:/workspace/ros2# ros2 launch drone_control mission_system.launch.py         
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-04-14-18-31-367633-ubuntu-293
+[INFO] [launch]: Default logging verbosity is set to INFO                               
+[INFO] [mission_selector-1]: process started with pid [294]                             
+[mission_selector-1] [INFO] [1796393911.891771897] [mission_start_router]: Mission selector listening on /mission/start                 
+[mission_selector-1] [INFO] [1796393911.892570139] [mission_start_router]: Missions: 4 (MC + pusher assist), 4 DTC, 5, 6, SJ1, SJ1 LEGACY, FW MISSION     
+[mission_selector-1] [INFO] [1796394467.979911064] [mission_start_router]: 5 선택: 실기체 준비 중     
+[mission_selector-1] [INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-04-14-27-48-405382-ubuntu-461             
+[mission_selector-1] [INFO] [launch]: Default logging verbosity is set to INFO          
+[mission_selector-1] [INFO] [launch.user]: 미션 5 / 기체 모델 SIM_UNVALIDATED_reality_vtol_1119_4p4kg 
+[mission_selector-1] [INFO] [safety-1]: process started with pid [462]                  
+[mission_selector-1] [INFO] [setpoint_mux-2]: process started with pid [464]            
+[mission_selector-1] [INFO] [sitl_uturn-3]: process started with pid [466]              
+[mission_selector-1] [WARN] [1796394469.121612400] [mission_start_router]: Start blocked by pose: WAIT_TELEMETRY|TELEMETRY_MISSING_OR_STALE               
+[mission_selector-1] [setpoint_mux-2] [INFO] [1796394469.195457960] [setpoint_mux]: Setpoint Mux started.       
+[mission_selector-1] [setpoint_mux-2] [INFO] [1796394469.196341023] [setpoint_mux]: PX4 receives trajectory_setpoint only from setpoint_mux.              
+[mission_selector-1] [safety-1] [INFO] [1796394469.213497618] [safety]: Safety monitor started: VTOL G/corridor monitoring and MC return-home landing enabled; PX4 retains motor blending and auto-disarm.
+[mission_selector-1] [WARN] [1796394469.216903760] [mission_start_router]: Start blocked by safety: BLOCKED|DTC_FEEDBACK_MISSING_OR_STALE                 
+[mission_selector-1] [WARN] [1796394469.270892432] [mission_start_router]: Start blocked by pose: WAIT_TELEMETRY|GROUND_YAW_STABILIZING 
+[mission_selector-1] [INFO] [1796394469.302568016] [mission_start_router]: Safety READY 
+[mission_selector-1] [INFO] [1796394473.642771047] [mission_start_router]: 5 시작 명령 전달   
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796394473.721329164] [mission_test_tr]: PRESTREAM
+[mission_selector-1] [setpoint_mux-2] [INFO] [1796394473.725678112] [setpoint_mux]: Mux source changed: HOLD -> GENERATOR               
+[mission_selector-1] [safety-1] [WARN] [1796394475.187590706] [safety]: PX4 accepted ARM_DISARM command.        
+[mission_selector-1] [safety-1] [WARN] [1796394475.191226893] [safety]: Emergency ground reference captured at ARM: ground_z_ned=4.987  
+[mission_selector-1] [safety-1] [INFO] [1796394475.193307064] [safety]: Vehicle armed. Safety monitoring grace period started.          
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796394475.223786051] [mission_test_tr]: TAKEOFF  
+[mission_selector-1] [WARN] [1796394475.303985142] [mission_start_router]: Start blocked by safety: BLOCKED|ALLOCATOR_STATUS_NOT_READY  
+[mission_selector-1] [INFO] [1796394476.354909211] [mission_start_router]: Safety READY 
+[mission_selector-1] [WARN] [1796394481.954265676] [mission_start_router]: Start blocked by safety: BLOCKED|POWER_STATUS_NOT_HEALTHY    
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796394485.022839622] [mission_test_tr]: ALIGN    
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796394488.022717649] [mission_test_tr]: TRANSITION_FRONT 
+[mission_selector-1] [safety-1] [ERROR] [1796394489.805901300] [safety]: Mission FAILSAFE requested: DTC_FREEZE_TIMEOUT|OUTSIDE_OR_UNKNOWN                
+[mission_selector-1] [sitl_uturn-3] [ERROR] [1796394489.806271056] [mission_test_tr]: TRANSITION_FRONT failed: FAILSAFE|DTC_FREEZE_TIMEOUT|OUTSIDE_OR_UNKNOWN
+[mission_selector-1] [sitl_uturn-3] [INFO] [1796394489.807995262] [mission_test_tr]: FAILED   
+[mission_selector-1] [INFO] [1796394503.803615921] [mission_start_router]: Safety READY 
+[mission_selector-1] [WARN] [1796394504.603733999] [mission_start_router]: Start blocked by safety: BLOCKED|ALLOCATOR_STATUS_NOT_READY  
+[mission_selector-1] [safety-1] [WARN] [1796394506.580543932] [safety]: Emergency landing finished: vehicle is DISARMED.                
+[mission_selector-1] [INFO] [1796394506.642680631] [mission_start_router]: 착지 및 무장 해제 확인     
+[mission_selector-1] [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)          
+[mission_selector-1] [INFO] [sitl_uturn-3]: sending signal 'SIGINT' to process[sitl_uturn-3]  
+[mission_selector-1] [INFO] [setpoint_mux-2]: sending signal 'SIGINT' to process[setpoint_mux-2]      
+[mission_selector-1] [INFO] [safety-1]: sending signal 'SIGINT' to process[safety-1]    
+[mission_selector-1] [INFO] [sitl_uturn-3]: process has finished cleanly [pid 466]      
+[mission_selector-1] [INFO] [setpoint_mux-2]: process has finished cleanly [pid 464]    
+[mission_selector-1] [INFO] [safety-1]: process has finished cleanly [pid 462]          
+[mission_selector-1] [INFO] [1796394507.165635267] [mission_start_router]: Safety READY 
+######## mission:1.0
+psi@ubuntu:~$ cd ~/PSI-vtol-team/jetson     
+docker compose -f compose.jetson.yaml up -d 
+docker exec -it ros2-vision bash            
+WARN[0000] The "DISPLAY" variable is not set. Defaulting to a blank string.             
+[+] up 2/2            
+ ✔ Container microxrce-agent Running                                                0.0s
+ ✔ Container ros2-vision     Running                                                0.0s
+root@ubuntu:/workspace/ros2# ros2 topic pub --once \                                    
+/mission/start \      
+std_msgs/msg/String \ 
+"{data: '5'}"         
+bash: ros2: command not found               
+root@ubuntu:/workspace/ros2# ros2 topic pub --once \                                    
+/mission/start \      
+std_msgs/msg/String \ 
+"{data: '5'}"^C       
+root@ubuntu:/workspace/ros2# source /opt/ros/humble/setup.bash && source /workspace/ros2/ws/install_v117/setup.bash                 
+root@ubuntu:/workspace/ros2# ros2 topic pub --once /mission/start std_msgs/msg/String "{data: '5'}"           
+publisher: beginning loop                   
+publishing #1: std_msgs.msg.String(data='5')                                            
+root@ubuntu:/workspace/ros2#                

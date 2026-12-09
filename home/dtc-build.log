@@ -1,0 +1,30 @@
+[1/19] Generating px4 event json file from source
+[2/19] Generating combined event json file
+[3/19] Generating component_general.json and checksums.h
+[4/19] ROMFS: copying extras
+[5/19] ROMFS: pruning
+[6/19] Building CXX object src/modules/vtol_att_control/CMakeFiles/modules__vtol_att_control.dir/standard.cpp.obj
+[7/19] ROMFS: generating image
+[8/19] Linking CXX static library src/modules/vtol_att_control/libmodules__vtol_att_control.a
+[9/19] Building C object ROMFS/CMakeFiles/romfs.dir/nsh_romfsimg.c.obj
+[10/19] Linking C static library ROMFS/libromfs.a
+[11/19] Building CXX object src/modules/logger/CMakeFiles/modules__logger.dir/logger.cpp.obj
+[12/19] Linking CXX static library src/modules/logger/libmodules__logger.a
+[13/19] Building CXX object src/modules/mavlink/CMakeFiles/modules__mavlink_original.dir/mavlink_messages.cpp.obj
+[14/19] Linking CXX static library src/modules/mavlink/libmodules__mavlink_original.a
+[15/19] Building CXX object src/modules/mavlink/CMakeFiles/modules__mavlink.dir/modules__mavlink_unity.cpp.obj
+[16/19] Linking CXX static library src/modules/mavlink/libmodules__mavlink.a
+[17/19] Linking CXX executable px4_fmu-v6c_default.elf
+Memory region         Used Size  Region Size  %age Used
+        ITCM_RAM:          0 GB        64 KB      0.00%
+           FLASH:     1963992 B      1920 KB     99.89%
+       DTCM1_RAM:          0 GB        64 KB      0.00%
+       DTCM2_RAM:          0 GB        64 KB      0.00%
+        AXI_SRAM:       61956 B       512 KB     11.82%
+           SRAM1:          0 GB       128 KB      0.00%
+           SRAM2:          0 GB       128 KB      0.00%
+           SRAM3:          0 GB        32 KB      0.00%
+           SRAM4:          0 GB        64 KB      0.00%
+          BKPRAM:          0 GB         4 KB      0.00%
+[18/19] Generating ../../px4_fmu-v6c_default.bin
+[19/19] Creating /home/psi/PX4-Autopilot-1.17-dtc/build/px4_fmu-v6c_default/px4_fmu-v6c_default.px4

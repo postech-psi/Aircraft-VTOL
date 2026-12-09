@@ -1,0 +1,40 @@
+[1.780s] Invoking command in '/workspace/ros2/ws/src/drone_control/build/drone_control': PYTHONPATH=/workspace/ros2/ws/src/drone_control/build/drone_control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspace/ros2/ws/src/drone_control/install/drone_control/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspace/ros2/ws/src/drone_control/build/drone_control/build --no-deps symlink_data
+[2.301s] running develop
+[2.578s] running egg_info
+[2.579s] creating drone_control.egg-info
+[2.599s] writing drone_control.egg-info/PKG-INFO
+[2.601s] writing dependency_links to drone_control.egg-info/dependency_links.txt
+[2.601s] writing entry points to drone_control.egg-info/entry_points.txt
+[2.602s] writing requirements to drone_control.egg-info/requires.txt
+[2.602s] writing top-level names to drone_control.egg-info/top_level.txt
+[2.602s] writing manifest file 'drone_control.egg-info/SOURCES.txt'
+[2.647s] reading manifest file 'drone_control.egg-info/SOURCES.txt'
+[2.648s] writing manifest file 'drone_control.egg-info/SOURCES.txt'
+[2.672s] running build_ext
+[2.673s] Creating /workspace/ros2/ws/src/drone_control/install/drone_control/lib/python3.10/site-packages/drone-control.egg-link (link to .)
+[2.674s] Installing generator_tracking script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.675s] Installing mission_manager script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.675s] Installing precision_landing_controller script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.675s] Installing precision_landing_test_input script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.676s] Installing precision_mission_controller script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.676s] Installing q_generator_tracking script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.676s] Installing q_precision_landing_test_input script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.676s] Installing q_safety script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.677s] Installing q_setpoint_mux script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.677s] Installing q_supervision script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.677s] Installing q_vertiport_tracking script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.677s] Installing q_wp1_test script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.678s] Installing setpoint_mux script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.678s] Installing vertiport_tracking script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+[2.678s] 
+[2.678s] Installed /workspace/ros2/ws/src/drone_control/build/drone_control
+[2.679s] running symlink_data
+[2.679s] creating /workspace/ros2/ws/src/drone_control/install/drone_control/share/ament_index
+[2.679s] creating /workspace/ros2/ws/src/drone_control/install/drone_control/share/ament_index/resource_index
+[2.679s] creating /workspace/ros2/ws/src/drone_control/install/drone_control/share/ament_index/resource_index/packages
+[2.680s] symbolically linking /workspace/ros2/ws/src/drone_control/build/drone_control/resource/drone_control -> /workspace/ros2/ws/src/drone_control/install/drone_control/share/ament_index/resource_index/packages
+[2.680s] symbolically linking /workspace/ros2/ws/src/drone_control/build/drone_control/package.xml -> /workspace/ros2/ws/src/drone_control/install/drone_control/share/drone_control
+[2.680s] creating /workspace/ros2/ws/src/drone_control/install/drone_control/share/drone_control/launch
+[2.680s] symbolically linking /workspace/ros2/ws/src/drone_control/build/drone_control/launch/q_mission_system.launch.py -> /workspace/ros2/ws/src/drone_control/install/drone_control/share/drone_control/launch
+[2.680s] symbolically linking /workspace/ros2/ws/src/drone_control/build/drone_control/launch/mission_system.launch.py -> /workspace/ros2/ws/src/drone_control/install/drone_control/share/drone_control/launch
+[2.759s] Invoked command in '/workspace/ros2/ws/src/drone_control/build/drone_control' returned '0': PYTHONPATH=/workspace/ros2/ws/src/drone_control/build/drone_control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspace/ros2/ws/src/drone_control/install/drone_control/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspace/ros2/ws/src/drone_control/build/drone_control/build --no-deps symlink_data

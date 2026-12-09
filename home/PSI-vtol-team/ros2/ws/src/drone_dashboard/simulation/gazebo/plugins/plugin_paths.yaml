@@ -1,0 +1,11 @@
+gazebo_system_plugin_path: simulation/gazebo/plugins/lib
+built_in_world_systems:
+  - gz-sim-physics-system
+  - gz-sim-user-commands-system
+  - gz-sim-scene-broadcaster-system
+  - gz-sim-sensors-system
+  - gz-sim-imu-system
+  - gz-sim-air-pressure-system
+  - gz-sim-magnetometer-system
+  - gz-sim-navsat-system
+  - gz-sim-wind-effects-system

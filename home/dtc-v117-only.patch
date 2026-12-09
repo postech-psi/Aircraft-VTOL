@@ -1,0 +1,683 @@
+--- a/src/modules/vtol_att_control/standard.cpp
++++ b/src/modules/vtol_att_control/standard.cpp
+@@ -45,6 +45,8 @@
+ #include "vtol_att_control_main.h"
+ 
+ #include <float.h>
++#include <parameters/param.h>
++#include <cstring>
+ 
+ using namespace matrix;
+ 
+@@ -64,6 +66,7 @@
+ 
+ void Standard::update_vtol_state()
+ {
++	update_transition_safety();
+ 	/* After flipping the switch the vehicle will start the pusher (or tractor) motor, picking up
+ 	 * forward speed. After the vehicle has picked up enough speed the rotors shutdown.
+ 	 * For the back transition the pusher motor is immediately stopped and rotors reactivated.
+@@ -90,10 +93,15 @@
+ 			_vtol_mode = vtol_mode::TRANSITION_TO_MC;
+ 
+ 		} else if (_vtol_mode == vtol_mode::TRANSITION_TO_FW) {
+-			// failsafe back to mc mode
+-			_vtol_mode = vtol_mode::MC_MODE;
+-			mc_weight = 1.0f;
+-			_pusher_throttle = 0.0f;
++			if (_dtc_enabled) {
++				// Preserve current actuator commands through the abort blend.
++				resetTransitionStates();
++				_vtol_mode = vtol_mode::TRANSITION_TO_MC;
++			} else {
++				_vtol_mode = vtol_mode::MC_MODE;
++				mc_weight = 1.0f;
++				_pusher_throttle = 0.0f;
++			}
+ 
+ 		} else if (_vtol_mode == vtol_mode::TRANSITION_TO_MC) {
+ 			// speed exit condition: use ground if valid, otherwise airspeed
+@@ -110,7 +118,9 @@
+ 
+ 			const bool exit_backtransition_time_condition = _time_since_trans_start > _param_vt_b_trans_dur.get();
+ 
+-			if (can_transition_on_ground() || exit_backtransition_speed_condition || exit_backtransition_time_condition) {
++			if (can_transition_on_ground() ||
++			    ((_dtc_safety.action() != vtol_dtc::Action::Freeze && _dtc_safety.action() != vtol_dtc::Action::Critical) &&
++			     (exit_backtransition_speed_condition || exit_backtransition_time_condition))) {
+ 				_vtol_mode = vtol_mode::MC_MODE;
+ 			}
+ 		}
+@@ -131,7 +141,8 @@
+ 
+ 		} else if (_vtol_mode == vtol_mode::TRANSITION_TO_FW) {
+ 
+-			if (isFrontTransitionCompleted()) {
++			if (isFrontTransitionCompleted() &&
++			    _dtc_safety.action() != vtol_dtc::Action::Freeze && _dtc_safety.action() != vtol_dtc::Action::Critical) {
+ 				_vtol_mode = vtol_mode::FW_MODE;
+ 
+ 				// don't set pusher throttle here as it's being ramped up elsewhere
+@@ -265,6 +276,7 @@
+ 	_mc_pitch_weight = mc_weight;
+ 	_mc_yaw_weight = mc_weight;
+ 	_mc_throttle_weight = mc_weight;
++	apply_transition_safety();
+ }
+ 
+ void Standard::update_mc_state()
+@@ -293,6 +305,7 @@
+ 		_psi_assist_seen = false;
+ 		_pusher_throttle = VtolType::pusher_assist();
+ 	}
++	apply_transition_safety();
+ }
+ 
+ void Standard::update_psi_mc_assist(float raw_target)
+@@ -447,6 +460,7 @@
+ void Standard::update_fw_state()
+ {
+ 	VtolType::update_fw_state();
++	apply_transition_safety();
+ }
+ 
+ /**
+@@ -545,6 +559,26 @@
+ 		_thrust_setpoint_0->xyz[0] = _vehicle_thrust_setpoint_virtual_fw->xyz[0];
+ 		break;
+ 	}
++	apply_safety_actuator_outputs();
++
++	if (_vtol_mode == vtol_mode::MC_MODE && _attc->is_psi_mc_only()) {
++		const uint32_t inhibit_flags = vtol_mc_assist_status_s::FLAG_SETPOINT_STALE
++				| vtol_mc_assist_status_s::FLAG_ATTITUDE_STALE
++				| vtol_mc_assist_status_s::FLAG_AIRSPEED_LIMIT
++				| vtol_mc_assist_status_s::FLAG_AIRSPEED_MISSING
++				| vtol_mc_assist_status_s::FLAG_PUSHER_DISABLED
++				| vtol_mc_assist_status_s::FLAG_CONTROL_INACTIVE
++				| vtol_mc_assist_status_s::FLAG_PUSHER_FAILURE;
++		const bool braking = PX4_ISFINITE(_psi_status.requested_pitch)
++				     && _psi_status.requested_pitch > math::radians(1.0f);
++
++		if (!_v_control_mode->flag_armed || _land_detected->landed || _land_detected->ground_contact
++		    || (_psi_status.flags & inhibit_flags) != 0 || braking) {
++			_thrust_setpoint_0->xyz[0] = 0.f;
++			_pusher_throttle = 0.f;
++			_psi_pusher_rate = 0.f;
++		}
++	}
+ }
+ 
+ void
+@@ -559,3 +593,310 @@
+ 	const float tecs_throttle = _v_att_sp->thrust_body[0];
+ 	_v_att_sp->thrust_body[0] = scale * tecs_throttle + (1.0f - scale) * _pusher_throttle;
+ }
++
++
++float Standard::dtc_param(const char *name, float fallback)
++{
++	const param_t handle = param_find(name);
++	float value = fallback;
++	if (handle != PARAM_INVALID) { param_get(handle, &value); }
++	return PX4_ISFINITE(value) ? value : fallback;
++}
++
++bool Standard::dtc_enabled(const char *name)
++{
++	const param_t handle = param_find(name);
++	int32_t value = 0;
++	if (handle != PARAM_INVALID) { param_get(handle, &value); }
++	return value == 1;
++}
++
++void Standard::update_transition_safety()
++{
++	const hrt_abstime now = hrt_absolute_time();
++	const float dt = _dtc_last_update > 0 ? math::constrain((now - _dtc_last_update) * 1e-6f, 0.001f, 0.05f) : 0.01f;
++	_dtc_last_update = now;
++	_dtc_dt = dt;
++	_dtc_enabled = dtc_enabled("VT_DTC_EN");
++	_dtc_surfaceless = _dtc_enabled && dtc_enabled("VT_DTC_SF_EN");
++	_dtc_safety.config.g_limit = math::constrain(dtc_param("VT_DTC_G_LIM", 0.3f), 0.05f, 0.3f);
++	_dtc_safety.config.g_abort = math::constrain(dtc_param("VT_DTC_G_ABT", 0.4f), _dtc_safety.config.g_limit + 0.02f, 0.4f);
++	_dtc_safety.config.output_rate = math::constrain(dtc_param("VT_DTC_SLEW", 0.3f), 0.01f, 1.f);
++	_dtc_safety.config.output_jerk = math::constrain(dtc_param("VT_DTC_JERK", 0.6f), 0.01f, 2.f);
++	_dtc_safety.config.freeze_time = math::constrain(dtc_param("VT_DTC_FREEZE", 0.5f), 0.1f, 1.f);
++	_dtc_collective_floor = math::constrain(dtc_param("VT_DTC_CMIN", 0.15f), 0.05f, 0.8f);
++	_dtc_gyro_sub.update(&_dtc_gyro);
++	_dtc_accel_sub.update(&_dtc_accel);
++	_dtc_allocator_sub.update(&_dtc_allocator);
++	_dtc_battery_sub.update(&_dtc_battery);
++	_dtc_esc_sub.update(&_dtc_esc);
++	debug_array_s decision{};
++	if (_dtc_decision_sub.update(&decision) && decision.id == 38100 &&
++	    strncmp(decision.name, "VT_DTC_IN", 9) == 0) {
++		bool valid = true;
++		for (int i = 0; i < 15; ++i) { valid &= PX4_ISFINITE(decision.data[i]); }
++		valid &= fabsf(decision.data[0] - 1.f) < FLT_EPSILON && decision.data[1] >= 0.f && decision.data[1] <= 5.f;
++		valid &= fabsf(floorf(decision.data[1]) - decision.data[1]) < FLT_EPSILON;
++		valid &= decision.data[2] > _dtc_sequence && decision.data[2] < 8000000.f &&
++			 decision.timestamp > 0 && decision.timestamp <= now && now - decision.timestamp < 350_ms;
++		const int flag_indices[] = {7, 8, 10, 13};
++		for (int i : flag_indices) {
++			valid &= fabsf(decision.data[i]) < FLT_EPSILON || fabsf(decision.data[i] - 1.f) < FLT_EPSILON;
++		}
++		valid &= decision.data[9] >= 0.f && decision.data[9] <= 1.f;
++		valid &= decision.data[11] >= 0.f && decision.data[11] <= 1.f;
++		valid &= fabsf(decision.data[12]) <= 0.35f;
++		if (valid) { _dtc_decision = decision; _dtc_sequence = decision.data[2]; }
++	}
++	const bool decision_fresh = _dtc_decision.timestamp > 0 &&
++				    _dtc_decision.timestamp <= now && now - _dtc_decision.timestamp < 500_ms;
++	const bool sensor_fresh = _v_att->timestamp > 0 && _dtc_accel.timestamp > 0 && _dtc_gyro.timestamp > 0 &&
++				 _v_att->timestamp <= now && _dtc_accel.timestamp <= now && _dtc_gyro.timestamp <= now &&
++				 llabs(static_cast<int64_t>(_v_att->timestamp_sample) - static_cast<int64_t>(_dtc_accel.timestamp_sample)) <= 100000 &&
++				 now - _v_att->timestamp < 200_ms && now - _dtc_accel.timestamp < 200_ms &&
++				 now - _dtc_gyro.timestamp < 200_ms && _local_pos->timestamp > 0 &&
++				 now - _local_pos->timestamp < 500_ms && _local_pos->z_valid && _local_pos->v_xy_valid;
++	_dtc_extra_g = NAN;
++	if (sensor_fresh) {
++		const Quatf q(_v_att->q);
++		const Vector3f acceleration(_dtc_accel.xyz);
++		if (PX4_ISFINITE(q.norm()) && q.norm() > 0.9f && q.norm() < 1.1f && acceleration.isAllFinite()) {
++			const Vector3f gravity = Dcmf(q.normalized()).transpose() * Vector3f(0.f, 0.f, 9.80665f);
++			_dtc_extra_g = (acceleration + gravity).norm() / 9.80665f;
++		}
++	}
++	const bool allocator_fresh = _dtc_allocator.timestamp > 0 && now - _dtc_allocator.timestamp < 1_s;
++	_dtc_allocator_healthy = allocator_fresh && _dtc_allocator.torque_setpoint_achieved &&
++				 fabsf(_dtc_allocator.unallocated_thrust[2]) < 0.001f &&
++				 (_dtc_allocator.handled_motor_failure_mask & 15u) == 0;
++	_dtc_power_healthy = _dtc_battery.timestamp > 0 && now - _dtc_battery.timestamp < 2_s &&
++			     _dtc_battery.connected && !_dtc_battery.is_powering_off && _dtc_battery.faults == 0 &&
++			     _dtc_battery.warning < battery_status_s::WARNING_CRITICAL;
++	_dtc_esc_healthy = _dtc_esc.timestamp > 0 && now - _dtc_esc.timestamp < 1_s && _dtc_esc.esc_count >= 5;
++	_dtc_pusher_failed = false;
++	bool pusher_known = false;
++	unsigned healthy_motors = 0;
++	const bool rotor_demand = !_land_detected->landed && -_thrust_setpoint_0->xyz[2] > 0.2f;
++	const bool pusher_demand = !_land_detected->landed && _thrust_setpoint_0->xyz[0] > 0.05f;
++	if (!rotor_demand) { _dtc_rotor_demand_since = 0; }
++	else if (_dtc_rotor_demand_since == 0) { _dtc_rotor_demand_since = now; }
++	if (!pusher_demand) { _dtc_pusher_demand_since = 0; }
++	else if (_dtc_pusher_demand_since == 0) { _dtc_pusher_demand_since = now; }
++	const int32_t pusher_function = static_cast<int32_t>(dtc_param("VT_DTC_PSH_FN", 105.f));
++	for (unsigned i = 0; i < _dtc_esc.esc_count && i < 8; ++i) {
++		const auto &esc = _dtc_esc.esc[i];
++		const bool known = esc.timestamp > 0 && now - esc.timestamp < 1_s &&
++				   (_dtc_esc.esc_online_flags & (1u << i)) && esc.failures == 0;
++		// Motor assignment must be verified for this airframe; unknown data is not healthy.
++		const bool rotor_running = !_dtc_rotor_demand_since || now - _dtc_rotor_demand_since < 500_ms || esc.esc_rpm > 0;
++		const bool pusher_running = !_dtc_pusher_demand_since || now - _dtc_pusher_demand_since < 500_ms || esc.esc_rpm > 0;
++		if (esc.actuator_function >= 101 && esc.actuator_function <= 104 && known && rotor_running) {
++			healthy_motors |= (1u << (esc.actuator_function - 101));
++		}
++		if (esc.actuator_function == pusher_function && _dtc_esc.timestamp > 0 && now - _dtc_esc.timestamp < 1_s) {
++			pusher_known = true;
++			_dtc_pusher_failed = !known || !pusher_running;
++		}
++	}
++	_dtc_esc_healthy &= healthy_motors == 15u;
++	_dtc_pusher_healthy = pusher_known && !_dtc_pusher_failed;
++	const bool torque_fresh = _vehicle_torque_setpoint_virtual_mc->timestamp > 0 &&
++				 hrt_elapsed_time(&_vehicle_torque_setpoint_virtual_mc->timestamp) < 200_ms;
++	const bool local_mc_healthy = _dtc_allocator_healthy && _dtc_power_healthy && _dtc_esc_healthy && torque_fresh;
++	const bool confirmed_slow_mc = _vtol_mode == vtol_mode::MC_MODE && _local_pos->v_xy_valid &&
++				       Vector2f(_local_pos->vx, _local_pos->vy).norm() < 2.f;
++	_dtc_mc_viable = local_mc_healthy && (confirmed_slow_mc || (decision_fresh && _dtc_decision.data[7] > 0.5f && _dtc_decision.data[13] > 0.5f));
++	_dtc_fw_viable = local_mc_healthy && _dtc_pusher_healthy && _dtc_allocator.thrust_setpoint_achieved && decision_fresh &&
++			 _dtc_decision.data[8] > 0.5f && _dtc_decision.data[13] > 0.5f;
++	const bool active = _dtc_enabled && !_land_detected->landed &&
++			    (_vtol_mode != vtol_mode::MC_MODE || _dtc_safety.recovering());
++	const auto previous = _dtc_safety.action();
++	vtol_dtc::Input input{};
++	input.active = active;
++	input.sensors_fresh = sensor_fresh;
++	input.decision_fresh = decision_fresh;
++	input.native_quadchute = _vtol_vehicle_status->fixed_wing_system_failure;
++	input.mc_viable = _dtc_mc_viable;
++	input.fw_viable = _dtc_fw_viable;
++	input.pusher_failed = _dtc_pusher_failed;
++	// Both modes require differential rotor torque on this surfaceless airframe.
++	input.mc_propulsion_failed = _dtc_surfaceless && (!_dtc_esc_healthy || !_dtc_power_healthy || !torque_fresh);
++	input.g = _dtc_extra_g;
++	input.dt = dt;
++	input.requested = decision_fresh ? static_cast<vtol_dtc::Action>(static_cast<int>(_dtc_decision.data[1])) : vtol_dtc::Action::Normal;
++	_dtc_safety.update(input);
++	if ((_dtc_safety.action() == vtol_dtc::Action::Freeze || _dtc_safety.action() == vtol_dtc::Action::Critical) &&
++	    previous != vtol_dtc::Action::Freeze && previous != vtol_dtc::Action::Critical) {
++		_dtc_frozen_weight = _mc_roll_weight;
++		_dtc_frozen_throttle_weight = _mc_throttle_weight;
++		_dtc_frozen_pitch = Eulerf(Quatf(_v_att_sp->q_d)).theta();
++		_dtc_frozen_pusher = _pusher_throttle;
++		_dtc_frozen_collective = math::constrain(-_thrust_setpoint_0->xyz[2], 0.f, 1.f);
++		_dtc_lift.reset(_dtc_frozen_collective);
++		_dtc_pusher.reset(_dtc_frozen_pusher);
++	}
++	if (_dtc_safety.action() == vtol_dtc::Action::CommitFw && _dtc_fw_viable) {
++		_attc->request_safety_transition_to_fw();
++	}
++	if (_dtc_safety.recovering() && previous != _dtc_safety.action()) {
++		_dtc_pusher.reset(math::constrain(_thrust_setpoint_0->xyz[0], 0.f, 1.f));
++		_dtc_lift.reset(math::constrain(-_thrust_setpoint_0->xyz[2], 0.f, 1.f));
++		_dtc_authority.reset(math::constrain(_mc_roll_weight, 0.f, 1.f));
++		_dtc_output_initialized = true;
++		_attc->request_safety_transition_to_mc();
++	}
++}
++
++void Standard::apply_transition_safety()
++{
++	if (!_dtc_enabled || _vtol_vehicle_status->fixed_wing_system_failure) { return; }
++	if (_vtol_mode == vtol_mode::MC_MODE && !_dtc_safety.recovering()) {
++		_dtc_pitch = Eulerf(Quatf(_v_att_sp->q_d)).theta();
++	}
++	if (_dtc_surfaceless && _vtol_mode != vtol_mode::MC_MODE &&
++	    _dtc_decision.timestamp > 0 && hrt_elapsed_time(&_dtc_decision.timestamp) < 500_ms &&
++	    _dtc_decision.data[13] > 0.5f && _dtc_decision.data[10] > 0.5f) {
++		// Execute the same first feedback target used by the witness search.
++		_pusher_throttle = _dtc_decision.data[11];
++		_dtc_pitch += math::constrain(_dtc_decision.data[12] - _dtc_pitch, -0.1f * _dtc_dt, 0.1f * _dtc_dt);
++		
++		const Quatf q_sp(Eulerf(Eulerf(Quatf(_v_att_sp->q_d)).phi(), _dtc_pitch, Eulerf(Quatf(_v_att_sp->q_d)).psi()));
++		q_sp.copyTo(_v_att_sp->q_d);
++		_v_att_sp->thrust_body[0] = _pusher_throttle;
++	}
++	const auto action = _dtc_safety.action();
++	if (action == vtol_dtc::Action::Freeze || action == vtol_dtc::Action::Critical) {
++		_mc_roll_weight = _mc_pitch_weight = _mc_yaw_weight = _dtc_frozen_weight;
++		_mc_throttle_weight = _dtc_frozen_throttle_weight;
++		_pusher_throttle = _dtc_frozen_pusher;
++		
++		_dtc_pitch = _dtc_frozen_pitch;
++		const Quatf q_sp(Eulerf(Eulerf(Quatf(_v_att_sp->q_d)).phi(), _dtc_pitch, Eulerf(Quatf(_v_att_sp->q_d)).psi()));
++		q_sp.copyTo(_v_att_sp->q_d);
++		_v_att_sp->thrust_body[0] = _pusher_throttle;
++		_last_time_pusher_transition_update = hrt_absolute_time();
++	} else if (_dtc_safety.recovering()) {
++		const float dt = _dtc_dt;
++		const float rate = _dtc_safety.config.output_rate;
++		const float jerk = _dtc_safety.config.output_jerk;
++		const float weight_rate = action == vtol_dtc::Action::HardMc ? 2.f : _dtc_safety.config.weight_rate;
++		const float weight = _dtc_authority.update(1.f, dt, weight_rate, 4.f);
++		_mc_roll_weight = _mc_pitch_weight = _mc_yaw_weight = weight;
++		// Controller's vertical demand remains authoritative; never command rotor 100%.
++		_mc_throttle_weight = math::max(_mc_throttle_weight, weight);
++		_pusher_throttle = _dtc_pusher_failed ? 0.f : _dtc_pusher.update(0.f, dt, rate, jerk);
++		
++		const Eulerf current_attitude_sp{Quatf(_v_att_sp->q_d)};
++		const bool decision_fresh = _dtc_decision.timestamp > 0 && hrt_elapsed_time(&_dtc_decision.timestamp) < 500_ms;
++		const float recovery_pitch = decision_fresh ? _dtc_pitch : current_attitude_sp.theta();
++		const Quatf q_sp(Eulerf(current_attitude_sp.phi(), recovery_pitch, current_attitude_sp.psi()));
++		q_sp.copyTo(_v_att_sp->q_d);
++		_v_att_sp->thrust_body[0] = _pusher_throttle;
++	}
++}
++
++void Standard::apply_safety_actuator_outputs()
++{
++	if (!_dtc_enabled || _vtol_vehicle_status->fixed_wing_system_failure) {
++		publish_transition_safety_status();
++		return;
++	}
++	const hrt_abstime now = hrt_absolute_time();
++	const float dt = _dtc_output_timestamp > 0 ? math::constrain((now - _dtc_output_timestamp) * 1e-6f, 0.001f, 0.05f) : 0.01f;
++	_dtc_output_timestamp = now;
++	if (_vtol_mode == vtol_mode::MC_MODE && !_dtc_safety.recovering()) {
++		_dtc_lift.reset(math::constrain(-_thrust_setpoint_0->xyz[2], 0.f, 1.f));
++		_dtc_pusher.reset(math::constrain(_thrust_setpoint_0->xyz[0], 0.f, 1.f));
++		_dtc_output_initialized = true;
++	}
++	if (_dtc_surfaceless && _vtol_mode != vtol_mode::MC_MODE) {
++		// FW attitude controller -> body rate targets -> MC rate controller -> lift motors.
++		// Attitude authority is separate from collective lift share.
++		for (int axis = 0; axis < 3; ++axis) {
++			_torque_setpoint_0->xyz[axis] = _vehicle_torque_setpoint_virtual_mc->xyz[axis];
++			_torque_setpoint_1->xyz[axis] = 0.f;
++		}
++		const bool model_fresh = _dtc_decision.timestamp > 0 && now - _dtc_decision.timestamp < 500_ms && _dtc_decision.data[13] > 0.5f;
++		if (model_fresh) {
++			const float collective = math::constrain(_dtc_decision.data[9], _dtc_collective_floor, 1.f);
++			_thrust_setpoint_0->xyz[2] = -collective;
++			if (_dtc_decision.data[10] > 0.5f) { _thrust_setpoint_0->xyz[0] = _pusher_throttle; }
++		}
++		_thrust_setpoint_0->xyz[2] = math::min(_thrust_setpoint_0->xyz[2], -_dtc_collective_floor);
++	}
++	const auto action = _dtc_safety.action();
++	if (action == vtol_dtc::Action::Freeze || action == vtol_dtc::Action::Critical) {
++		_thrust_setpoint_0->xyz[0] = _dtc_frozen_pusher;
++		_thrust_setpoint_0->xyz[2] = -_dtc_frozen_collective;
++	}
++	if (!_dtc_output_initialized) {
++		_dtc_lift.reset(math::constrain(-_thrust_setpoint_0->xyz[2], 0.f, 1.f));
++		_dtc_pusher.reset(math::constrain(_thrust_setpoint_0->xyz[0], 0.f, 1.f));
++		_dtc_output_initialized = true;
++	}
++	if ((_vtol_mode != vtol_mode::MC_MODE || _dtc_safety.recovering()) &&
++	    action != vtol_dtc::Action::Freeze && action != vtol_dtc::Action::Critical) {
++		const float collective = _dtc_lift.update(math::constrain(-_thrust_setpoint_0->xyz[2], 0.f, 1.f),dt,
++						       _dtc_safety.config.output_rate,_dtc_safety.config.output_jerk);
++		_thrust_setpoint_0->xyz[2] = -collective;
++		if (!_dtc_safety.recovering()) {
++			_thrust_setpoint_0->xyz[0] = _dtc_pusher_failed ? 0.f : _dtc_pusher.update(
++				math::constrain(_thrust_setpoint_0->xyz[0],0.f,1.f),dt,
++				_dtc_safety.config.output_rate,_dtc_safety.config.output_jerk);
++		}
++	}
++	if (_dtc_safety.recovering() && _vtol_mode == vtol_mode::MC_MODE &&
++	    Vector2f(_local_pos->vx,_local_pos->vy).norm() < 2.f && _dtc_authority.value() > 0.99f &&
++	    _dtc_pusher.value() < 0.01f) {
++		_dtc_safety.reset();
++	}
++	if (_dtc_pusher_failed) {
++		// A faulty pusher is the exception to continuous ramp-down.
++		_thrust_setpoint_0->xyz[0] = 0.f;
++		_pusher_throttle = 0.f;
++		_dtc_pusher.reset(0.f);
++	}
++	publish_transition_safety_status();
++}
++
++void Standard::publish_transition_safety_status()
++{
++	const hrt_abstime now = hrt_absolute_time();
++	if (now - _dtc_last_status > 100_ms) {
++		debug_array_s status{};
++		status.timestamp = now;
++		status.id = 38101;
++		memcpy(status.name,"VT_DTC_OU",9);
++		status.data[0] = 1.f;
++		status.data[1] = static_cast<float>(_dtc_safety.action());
++		status.data[2] = _mc_roll_weight;
++		status.data[3] = _mc_throttle_weight;
++		status.data[4] = _thrust_setpoint_0->xyz[0];
++		status.data[5] = -_thrust_setpoint_0->xyz[2];
++		status.data[6] = PX4_ISFINITE(_dtc_extra_g) ? _dtc_extra_g : -1.f;
++		status.data[7] = static_cast<float>(_dtc_safety.reason());
++		status.data[8] = _dtc_enabled ? 1.f : 0.f;
++		status.data[9] = _dtc_surfaceless ? 1.f : 0.f;
++		status.data[10] = _dtc_sequence;
++		status.data[11] = static_cast<float>(_common_vtol_mode);
++		status.data[12] = hrt_elapsed_time(&_vehicle_torque_setpoint_virtual_mc->timestamp) < 200_ms ? 1.f : 0.f;
++		status.data[13] = _dtc_power_healthy ? 1.f : 0.f;
++		status.data[14] = _dtc_allocator_healthy ? 1.f : 0.f;
++		status.data[15] = static_cast<float>(_dtc_allocator.handled_motor_failure_mask);
++		status.data[16] = _dtc_esc_healthy ? 1.f : 0.f;
++		status.data[17] = dtc_param("MPC_THR_HOVER",0.5f);
++		status.data[18] = Eulerf(Quatf(_v_att_sp->q_d)).theta();
++		status.data[19] = _dtc_lift.rate();
++		status.data[20] = _dtc_pusher.rate();
++		status.data[21] = _dtc_pusher_healthy ? 1.f : 0.f;
++		status.data[22] = _dtc_safety.config.output_rate;
++		status.data[23] = _dtc_safety.config.output_jerk;
++		status.data[24] = _dtc_collective_floor;
++		status.data[25] = _dtc_safety.config.freeze_time;
++		status.data[26] = _dtc_safety.config.g_limit;
++		status.data[27] = _dtc_safety.config.g_abort;
++		status.data[28] = 0.1f;
++		_dtc_status_pub.publish(status);
++		_dtc_last_status = now;
++	}
++}
+--- a/src/modules/vtol_att_control/standard.h
++++ b/src/modules/vtol_att_control/standard.h
+@@ -46,8 +46,16 @@
+ #ifndef STANDARD_H
+ #define STANDARD_H
+ #include "vtol_type.h"
++#include <uORB/topics/vtol_mc_assist_status.h>
++#include "transition_safety.h"
++#include <uORB/Subscription.hpp>
+ #include <uORB/Publication.hpp>
+-#include <uORB/topics/vtol_mc_assist_status.h>
++#include <uORB/topics/debug_array.h>
++#include <uORB/topics/vehicle_acceleration.h>
++#include <uORB/topics/vehicle_angular_velocity.h>
++#include <uORB/topics/control_allocator_status.h>
++#include <uORB/topics/battery_status.h>
++#include <uORB/topics/esc_status.h>
+ 
+ class Standard : public VtolType
+ {
+@@ -86,8 +94,40 @@
+ 	vtol_mc_assist_status_s _psi_status{};
+ 	uORB::Publication<vtol_mc_assist_status_s> _psi_status_pub{ORB_ID(vtol_mc_assist_status)};
+ 
++
++	float dtc_param(const char *name, float fallback);
++	bool dtc_enabled(const char *name);
++	void update_transition_safety();
++	void apply_transition_safety();
++	void apply_safety_actuator_outputs();
++	void publish_transition_safety_status();
++	vtol_dtc::TransitionSafety _dtc_safety{};
++	vtol_dtc::SmoothOutput _dtc_lift{}, _dtc_pusher{}, _dtc_authority{};
++	uORB::Subscription _dtc_decision_sub{ORB_ID(vtol_transition_safety)};
++	uORB::Subscription _dtc_accel_sub{ORB_ID(vehicle_acceleration)};
++	uORB::Subscription _dtc_gyro_sub{ORB_ID(vehicle_angular_velocity)};
++	uORB::Subscription _dtc_allocator_sub{ORB_ID(control_allocator_status)};
++	uORB::Subscription _dtc_battery_sub{ORB_ID(battery_status)};
++	uORB::Subscription _dtc_esc_sub{ORB_ID(esc_status)};
++	uORB::Publication<debug_array_s> _dtc_status_pub{ORB_ID(debug_array)};
++	debug_array_s _dtc_decision{};
++	vehicle_acceleration_s _dtc_accel{};
++	vehicle_angular_velocity_s _dtc_gyro{};
++	control_allocator_status_s _dtc_allocator{};
++	battery_status_s _dtc_battery{};
++	esc_status_s _dtc_esc{};
++	hrt_abstime _dtc_last_update{0}, _dtc_output_timestamp{0}, _dtc_last_status{0};
++	hrt_abstime _dtc_rotor_demand_since{0}, _dtc_pusher_demand_since{0};
++	float _dtc_sequence{0.f}, _dtc_dt{0.01f}, _dtc_extra_g{NAN}, _dtc_collective_floor{0.15f}, _dtc_pitch{0.f};
++	float _dtc_frozen_weight{1.f}, _dtc_frozen_throttle_weight{1.f}, _dtc_frozen_pitch{0.f};
++	float _dtc_frozen_pusher{0.f}, _dtc_frozen_collective{0.f};
++	bool _dtc_enabled{false}, _dtc_surfaceless{false}, _dtc_output_initialized{false};
++	bool _dtc_mc_viable{false}, _dtc_fw_viable{false}, _dtc_allocator_healthy{false};
++	bool _dtc_power_healthy{false}, _dtc_esc_healthy{false}, _dtc_pusher_failed{false}, _dtc_pusher_healthy{false};
++
++
++	void update_psi_mc_assist(float raw_target);
+ 	void parameters_update() override;
+-	void update_psi_mc_assist(float raw_target);
+ 
+ 	DEFINE_PARAMETERS_CUSTOM_PARENT(VtolType,
+ 					(ParamFloat<px4::params::VT_PSHER_SLEW>) _param_vt_psher_slew,
+--- /dev/null
++++ b/src/modules/vtol_att_control/transition_safety.h
+@@ -0,0 +1,88 @@
++// Standard lift+cruise safety supervisor. No tilt-wing numerical limits are reused.
++// Reachability decisions come from a versioned, finite-horizon model in safety.py.
++#pragma once
++#include <cmath>
++#include <cstdint>
++
++namespace vtol_dtc {
++enum class Action : uint8_t { Normal = 0, Freeze = 1, SoftMc = 2, HardMc = 3, CommitFw = 4, Critical = 5 };
++enum class Reason : uint8_t { None = 0, GWarning, GAbort, Stale, FreezeTimeout, External, Propulsion, NativeQuadchute };
++struct Config {
++	float g_limit{0.3f}, g_abort{0.4f}, freeze_time{0.5f}, stable_time{0.2f};
++	float output_rate{0.3f}, output_jerk{0.6f}, weight_rate{0.8f};
++};
++inline float clamp(float x, float lo, float hi) { return x < lo ? lo : x > hi ? hi : x; }
++class SmoothOutput {
++public:
++	void reset(float value) { _value = value; _rate = 0.f; }
++	float value() const { return _value; }
++	float rate() const { return _rate; }
++	float update(float target, float dt, float max_rate, float max_jerk) {
++		if (!std::isfinite(target) || !std::isfinite(dt) || dt <= 0.f || dt > 0.1f) { return _value; }
++		const float desired_rate = clamp((target - _value) / 0.5f, -max_rate, max_rate);
++		_rate += clamp(desired_rate - _rate, -max_jerk * dt, max_jerk * dt);
++		_value = clamp(_value + _rate * dt, 0.f, 1.f);
++		return _value;
++	}
++private:
++	float _value{0.f}, _rate{0.f};
++};
++struct Input {
++	bool active{false}, sensors_fresh{false}, decision_fresh{false}, native_quadchute{false};
++	bool mc_viable{false}, fw_viable{false}, pusher_failed{false}, mc_propulsion_failed{false};
++	float g{0.f}, dt{0.01f};
++	Action requested{Action::Normal};
++};
++class TransitionSafety {
++public:
++	Config config{};
++	Action action() const { return _action; }
++	Reason reason() const { return _reason; }
++	bool recovering() const { return _action == Action::SoftMc || _action == Action::HardMc; }
++	void reset() { _action = Action::Normal; _reason = Reason::None; _freeze_elapsed = _stable_elapsed = 0.f; }
++	Action update(const Input &in) {
++		if (!in.active) { reset(); return _action; }
++		if (in.native_quadchute) { _action = Action::HardMc; _reason = Reason::NativeQuadchute; return _action; }
++		if (in.mc_propulsion_failed) { _action = Action::Critical; _reason = Reason::Propulsion; return _action; }
++		// Recovery/critical decisions latch until a confirmed MC+low-speed or disarm reset.
++		if (recovering() && !in.mc_viable) { _action = Action::Critical; _reason = Reason::Propulsion; return _action; }
++		if (recovering() || _action == Action::Critical) { return _action; }
++		if (!in.sensors_fresh || !in.decision_fresh || !std::isfinite(in.g)) {
++			_action = in.mc_viable ? Action::HardMc : Action::Critical; _reason = Reason::Stale; return _action;
++		}
++		if (in.g > config.g_abort || in.requested == Action::HardMc) {
++			_action = in.mc_viable ? Action::HardMc : Action::Critical; _reason = Reason::GAbort; return _action;
++		}
++		if (in.pusher_failed || in.requested == Action::SoftMc) {
++			_action = in.mc_viable ? Action::SoftMc : Action::Critical;
++			_reason = in.pusher_failed ? Reason::Propulsion : Reason::External; return _action;
++		}
++		if (in.requested == Action::Critical) { _action = Action::Critical; _reason = Reason::External; return _action; }
++		if (in.g > config.g_limit || in.requested == Action::Freeze) {
++			if (_action != Action::Freeze) { _freeze_elapsed = 0.f; }
++			_action = Action::Freeze; _stable_elapsed = 0.f; _reason = Reason::GWarning;
++		}
++		if (_action == Action::Freeze) {
++			_freeze_elapsed += clamp(in.dt, 0.f, 0.1f);
++			const bool stable = in.g < config.g_limit - 0.02f && in.requested != Action::Freeze;
++			_stable_elapsed = stable ? _stable_elapsed + clamp(in.dt, 0.f, 0.1f) : 0.f;
++			if (in.requested == Action::CommitFw && in.fw_viable && in.g <= config.g_limit) {
++				_action = Action::CommitFw; _reason = Reason::External;
++			} else if (_stable_elapsed >= config.stable_time) {
++				_action = Action::Normal; _reason = Reason::None;
++			} else if (_freeze_elapsed >= config.freeze_time) {
++				// Unknown/unhealthy propulsion is never silently declared recoverable.
++				_action = in.mc_viable ? Action::SoftMc : in.fw_viable && in.g <= config.g_limit ? Action::CommitFw : Action::Critical;
++				_reason = Reason::FreezeTimeout;
++			}
++		} else if (in.requested == Action::CommitFw && in.fw_viable && in.g <= config.g_limit) {
++			_action = Action::CommitFw; _reason = Reason::External;
++		}
++		return _action;
++	}
++private:
++	Action _action{Action::Normal};
++	Reason _reason{Reason::None};
++	float _freeze_elapsed{0.f}, _stable_elapsed{0.f};
++};
++} // namespace vtol_dtc
+--- a/src/modules/vtol_att_control/vtol_att_control_main.h
++++ b/src/modules/vtol_att_control/vtol_att_control_main.h
+@@ -116,6 +116,8 @@
+ 	bool is_psi_mc_only() const { return _param_vt_psi_mc_only.get(); }
+ 
+ 	void quadchute(QuadchuteReason reason);
++	void request_safety_transition_to_mc() { _transition_command = vtol_vehicle_status_s::VEHICLE_VTOL_STATE_MC; }
++	void request_safety_transition_to_fw() { _transition_command = vtol_vehicle_status_s::VEHICLE_VTOL_STATE_FW; }
+ 
+ 	int get_transition_command() {return _transition_command;}
+ 
+--- a/src/modules/vtol_att_control/vtol_att_control_params.c
++++ b/src/modules/vtol_att_control/vtol_att_control_params.c
+@@ -493,3 +493,66 @@
+  * @group VTOL Attitude Control
+  */
+ PARAM_DEFINE_FLOAT(VT_SPOILER_MC_LD, 0.f);
++
++/**
++ * DTC EN
++ *
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_INT32(VT_DTC_EN, 0);
++
++/**
++ * DTC SF_EN
++ *
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_INT32(VT_DTC_SF_EN, 0);
++
++/**
++ * DTC G_LIM
++ *
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_DTC_G_LIM, 0.3f);
++
++/**
++ * DTC G_ABT
++ *
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_DTC_G_ABT, 0.4f);
++
++/**
++ * DTC SLEW
++ *
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_DTC_SLEW, 0.3f);
++
++/**
++ * DTC JERK
++ *
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_DTC_JERK, 0.6f);
++
++/**
++ * DTC FREEZE
++ *
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_DTC_FREEZE, 0.5f);
++
++/**
++ * DTC CMIN
++ *
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_DTC_CMIN, 0.15f);
++
++/**
++ * DTC PSH_FN
++ *
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_DTC_PSH_FN, 105.f);
+--- a/msg/DebugArray.msg
++++ b/msg/DebugArray.msg
+@@ -3,3 +3,5 @@
+ uint16 id                   # unique ID of debug array, used to discriminate between arrays
+ char[10] name               # name of the debug array (max. 10 characters)
+ float32[58] data            # data
++
++# TOPICS debug_array vtol_transition_safety
+--- a/src/modules/uxrce_dds_client/dds_topics.yaml
++++ b/src/modules/uxrce_dds_client/dds_topics.yaml
+@@ -4,6 +4,8 @@
+ #
+ #####
+ publications:
++  - topic: /fmu/out/debug_array
++    type: px4_msgs::msg::DebugArray
+ 
+   - topic: /fmu/out/register_ext_component_reply
+     type: px4_msgs::msg::RegisterExtComponentReply
+@@ -110,6 +112,8 @@
+ 
+ # Create uORB::Publication
+ subscriptions:
++  - topic: /fmu/in/vtol_transition_safety
++    type: px4_msgs::msg::DebugArray
+   - topic: /fmu/in/register_ext_component_request
+     type: px4_msgs::msg::RegisterExtComponentRequest
+ 

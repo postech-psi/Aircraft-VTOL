@@ -1,0 +1,245 @@
+{
+  "validated": false,
+  "front_pitch_limit_rad": 0.22,
+  "cruise_pitch_limit_rad": 0.22,
+  "cruise_target_mps": 7.0,
+  "airframe_id": "SIM_UNVALIDATED_reality_vtol_1119_4p4kg",
+  "mass_kg": 4.399999999999998,
+  "wing_area_m2": 0.3275,
+  "rotor_max_thrust_n": 78.45319999998,
+  "pusher_max_thrust_n": 104.720105,
+  "rho_min": 1.2041,
+  "rho_max": 1.2041,
+  "cl0_min": 0.308435472356,
+  "cl0_max": 0.308435472356,
+  "cl_alpha_per_rad": 4.25373268858,
+  "cl_max": 1.2,
+  "cd0_min": 0.015,
+  "cd0_max": 0.015,
+  "induced_drag_k": 0.0759327018568203,
+  "stall_alpha_rad": 0.314159265359,
+  "rotor_time_constant_s": 0.025,
+  "pusher_time_constant_s": 0.025,
+  "thrust_uncertainty_fraction": 0.02,
+  "wind_acceleration_bound_mps2": 0.0,
+  "fw_min_true_airspeed_mps": 7.0,
+  "fw_max_true_airspeed_mps": 25.0,
+  "rotor_attitude_floor": 0.15,
+  "output_rate_per_s": 0.3,
+  "output_jerk_per_s2": 0.6,
+  "pitch_rate_rad_s": 0.1,
+  "max_pitch_rad": 0.25,
+  "max_extra_g": 0.5,
+  "max_vertical_speed_mps": 2.0,
+  "max_altitude_loss_m": 8.0,
+  "max_altitude_gain_m": 8.0,
+  "horizon_s": 40.0,
+  "step_s": 0.2,
+  "mc_entry_speed_mps": 2.0,
+  "terminal_vertical_speed_mps": 0.5,
+  "fw_min_lift_fraction": 0.2,
+  "fw_min_acceleration_mps2": 1.0,
+  "vertical_force_slope_n_per_mps": 0.0,
+  "vertical_force_slope_uncertainty_n_per_mps": 0.0,
+  "vertical_force_calibration_speed_mps": 0.0,
+  "rotor_drag_min_n_per_mps": 0.638568,
+  "rotor_drag_max_n_per_mps": 0.638568,
+  "height_feedback_gain": 0.8,
+  "vertical_speed_feedback_gain": 2.0,
+  "aerodynamic_model": "gazebo_advanced_lift_drag",
+  "post_stall_lift_slope_per_rad": -3.85,
+  "drag_slope_per_rad": 0.6417112299,
+  "post_stall_drag_slope_per_rad": -0.9233984055,
+  "tail_area_m2": 0.0,
+  "tail_stall_alpha_rad": 0.25,
+  "vertical_force_bias_limit_n": 10.787314999999994,
+  "vertical_force_bias_uncertainty_n": 1.5,
+  "vertical_force_bias_time_constant_s": 0.3,
+  "force_geometry": {
+    "esc_speed_to_rad_s": 1.0,
+    "surfaces": [
+      {
+        "position": [
+          0.0251728110599,
+          -0.0,
+          -0.014930875576
+        ],
+        "forward": [
+          1.0,
+          -0.0,
+          -0.0
+        ],
+        "upward": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "area": 0.3275,
+        "rho": 1.2041,
+        "cl0": 0.308435472356,
+        "cla": 4.25373268858,
+        "cd0": 0.015,
+        "ar": 5.24,
+        "eff": 0.8,
+        "stall_angle": 0.314159265359
+      },
+      {
+        "position": [
+          0.0126728110599,
+          -0.0,
+          0.00506912442396
+        ],
+        "forward": [
+          1.0,
+          -0.0,
+          -0.0
+        ],
+        "upward": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "area": 0.10385,
+        "rho": 1.2041,
+        "cl0": 0.0,
+        "cla": 0.6,
+        "cd0": 0.0761194029851,
+        "ar": 0.231343283582,
+        "eff": 0.8,
+        "stall_angle": 0.436332312999
+      },
+      {
+        "position": [
+          -0.73732718894,
+          -0.0,
+          -0.151130875576
+        ],
+        "forward": [
+          1.0,
+          -0.0,
+          -0.0
+        ],
+        "upward": [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        "area": 0.087472,
+        "rho": 1.2041,
+        "cl0": 0.0,
+        "cla": 1.93882565188,
+        "cd0": 0.025,
+        "ar": 1.11571428571,
+        "eff": 0.8,
+        "stall_angle": 0.349065850399
+      },
+      {
+        "position": [
+          -0.52732718894,
+          -0.0,
+          0.00506912442396
+        ],
+        "forward": [
+          1.0,
+          -0.0,
+          -0.0
+        ],
+        "upward": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "area": 0.059125,
+        "rho": 1.2041,
+        "cl0": 0.0,
+        "cla": 0.0,
+        "cd0": 0.0409302325581,
+        "ar": 0.0511627906977,
+        "eff": 0.8,
+        "stall_angle": 0.436332312999
+      }
+    ],
+    "motors": [
+      {
+        "position": [
+          0.609827272727265,
+          0.9,
+          -0.18287272727273035
+        ],
+        "axis": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "function": 101,
+        "role": "lift",
+        "thrust_coefficient": 8.71702222222e-06,
+        "drag_coefficient": 0.000106428
+      },
+      {
+        "position": [
+          -0.590172727272735,
+          -0.9,
+          -0.18287272727273035
+        ],
+        "axis": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "function": 102,
+        "role": "lift",
+        "thrust_coefficient": 8.71702222222e-06,
+        "drag_coefficient": 0.000106428
+      },
+      {
+        "position": [
+          0.609827272727265,
+          -0.9,
+          -0.18287272727273035
+        ],
+        "axis": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "function": 103,
+        "role": "lift",
+        "thrust_coefficient": 8.71702222222e-06,
+        "drag_coefficient": 0.000106428
+      },
+      {
+        "position": [
+          -0.590172727272735,
+          0.9,
+          -0.18287272727273035
+        ],
+        "axis": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "function": 104,
+        "role": "lift",
+        "thrust_coefficient": 8.71702222222e-06,
+        "drag_coefficient": 0.000106428
+      },
+      {
+        "position": [
+          0.989827272727265,
+          -0.0,
+          -0.01287272727273036
+        ],
+        "axis": [
+          1.0,
+          -0.0,
+          5.1034119672569625e-12
+        ],
+        "function": 105,
+        "role": "pusher",
+        "thrust_coefficient": 8.54858e-06,
+        "drag_coefficient": 0.000106428
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+q_system_identification:
+  ros__parameters:
+    mode: SI_0A
+    axes: N,E,D
+    repeats: 1
+    motor_count: 4
+    allow_vtol_multicopter: false
+    start_from_hover: true
+    auto_arm_and_offboard: false
+    auto_land_after_finish: true
+    auto_versioned_topics: true
+    use_simulation_clock: false
+    use_height_rate_for_settle: false
+    battery_cell_count: 6
+    n_amplitude_mps: 0.3
+    e_amplitude_mps: 0.3
+    d_amplitude_mps: 0.15
+    positive_duration_s: 2.0
+    negative_duration_s: 2.0
+    zero_duration_s: 2.0
+    takeoff_speed_mps: 0.4
+    hold_vmax_xy_mps: 0.2
+    hold_vmax_z_mps: 0.2
+    recenter_vmax_xy_mps: 0.3
+    recenter_vmax_z_mps: 0.2
+    max_xy_displacement_m: 3.0
+    max_z_error_m: 1.0
+    max_horizontal_speed_mps: 1.5
+    max_vertical_speed_mps: 0.8
+    max_tilt_deg: 15.0
+    power_guard_enabled: true
+    setpoint_slew_enabled: true
+    allow_pretest_heading_alignment: true
+    max_pretest_heading_reset_deg: 10.0
+    heading_reset_quiet_s: 3.0
+    max_pretest_heading_resets: 2

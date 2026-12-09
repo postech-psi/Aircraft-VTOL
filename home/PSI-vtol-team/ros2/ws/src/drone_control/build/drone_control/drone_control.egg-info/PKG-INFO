@@ -1,0 +1,10 @@
+Metadata-Version: 2.1
+Name: drone-control
+Version: 0.0.0
+Summary: Drone control package
+Maintainer: qntmdghkss
+Maintainer-email: qntmdghkss@todo.todo
+License: TODO
+Requires-Dist: setuptools
+Provides-Extra: test
+Requires-Dist: pytest; extra == "test"

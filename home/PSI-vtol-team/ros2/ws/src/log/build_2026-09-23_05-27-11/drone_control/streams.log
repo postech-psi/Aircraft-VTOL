@@ -1,0 +1,29 @@
+[2.438s] Invoking command in '/workspace/ros2/ws/src/build/drone_control': PYTHONPATH=/workspace/ros2/ws/src/build/drone_control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspace/ros2/ws/src/install/drone_control/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspace/ros2/ws/src/build/drone_control/build --no-deps symlink_data
+[3.008s] running develop
+[3.035s] Traceback (most recent call last):
+[3.035s]   File "/workspace/ros2/ws/src/build/drone_control/setup.py", line 7, in <module>
+[3.035s]     setup(
+[3.036s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/__init__.py", line 117, in setup
+[3.036s]     return distutils.core.setup(**attrs)
+[3.036s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/core.py", line 186, in setup
+[3.036s]     return run_commands(dist)
+[3.036s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/core.py", line 202, in run_commands
+[3.036s]     dist.run_commands()
+[3.036s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/dist.py", line 1002, in run_commands
+[3.037s]     self.run_command(cmd)
+[3.037s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/dist.py", line 1104, in run_command
+[3.037s]     super().run_command(command)
+[3.037s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/dist.py", line 1020, in run_command
+[3.037s]     cmd_obj.ensure_finalized()
+[3.037s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/_distutils/cmd.py", line 135, in ensure_finalized
+[3.037s]     self.finalize_options()
+[3.037s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/command/develop.py", line 51, in finalize_options
+[3.037s]     easy_install.finalize_options(self)
+[3.038s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/command/easy_install.py", line 251, in finalize_options
+[3.038s]     'dist_fullname': self.distribution.get_fullname(),
+[3.038s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/_core_metadata.py", line 275, in get_fullname
+[3.038s]     return _distribution_fullname(self.get_name(), self.get_version())
+[3.038s]   File "/usr/local/lib/python3.10/dist-packages/setuptools/_core_metadata.py", line 293, in _distribution_fullname
+[3.038s]     canonicalize_version(version, strip_trailing_zero=False),
+[3.038s] TypeError: canonicalize_version() got an unexpected keyword argument 'strip_trailing_zero'
+[3.125s] Invoked command in '/workspace/ros2/ws/src/build/drone_control' returned '1': PYTHONPATH=/workspace/ros2/ws/src/build/drone_control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspace/ros2/ws/src/install/drone_control/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspace/ros2/ws/src/build/drone_control/build --no-deps symlink_data

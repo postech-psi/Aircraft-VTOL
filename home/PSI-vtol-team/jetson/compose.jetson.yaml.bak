@@ -1,0 +1,56 @@
+services:
+  microxrce-agent:
+    build:
+      context: ../microxrce-agent
+      dockerfile: Dockerfile
+    container_name: microxrce-agent
+    network_mode: host
+    privileged: true
+    restart: unless-stopped
+    volumes:
+      - /dev:/dev
+      # GUI
+      - /tmp/.X11-unix:/tmp/.X11-unix 
+    command: ["bash", "-lc", "MicroXRCEAgent serial --dev $${PX4_UXRCE_DEV:-/dev/ttyUSB0} -b $${PX4_UXRCE_BAUD:-921600}"]
+    environment:
+      - ROS_DOMAIN_ID=0
+      - ROS_LOCALHOST_ONLY=0
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+      - PX4_UXRCE_DEV=/dev/ttyUSB0
+      - PX4_UXRCE_BAUD=921600
+      - ROS_DISCOVERY_SERVER=100.69.101.29:11811
+      # GUI
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+
+  ros2-vision:
+    runtime: nvidia
+    build:
+      context: ..
+      dockerfile: jetson/Dockerfile.jetson
+    container_name: ros2-vision
+    network_mode: host
+    privileged: true
+    restart: unless-stopped
+    depends_on:
+      - microxrce-agent
+    volumes:
+      - ../ros2:/workspace/ros2
+      - ../models:/workspace/ml_models
+      - ../jetson:/workspace/jetson
+      - /dev:/dev
+    working_dir: /workspace/ros2
+    environment:
+      - ROS_DOMAIN_ID=0
+      - ROS_LOCALHOST_ONLY=0
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+      - PYTHONUNBUFFERED=1
+      - YOLO_DEVICE=cuda
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - ROS_DISCOVERY_SERVER=100.69.101.29:11811
+    stdin_open: true
+    tty: true
+    command: ["sleep", "infinity"]

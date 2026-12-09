@@ -1,0 +1,38 @@
+running develop
+running egg_info
+creating drone_control.egg-info
+writing drone_control.egg-info/PKG-INFO
+writing dependency_links to drone_control.egg-info/dependency_links.txt
+writing entry points to drone_control.egg-info/entry_points.txt
+writing requirements to drone_control.egg-info/requires.txt
+writing top-level names to drone_control.egg-info/top_level.txt
+writing manifest file 'drone_control.egg-info/SOURCES.txt'
+reading manifest file 'drone_control.egg-info/SOURCES.txt'
+writing manifest file 'drone_control.egg-info/SOURCES.txt'
+running build_ext
+Creating /workspace/ros2/ws/src/drone_control/install/drone_control/lib/python3.10/site-packages/drone-control.egg-link (link to .)
+Installing generator_tracking script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing mission_manager script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing precision_landing_controller script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing precision_landing_test_input script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing precision_mission_controller script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing q_generator_tracking script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing q_precision_landing_test_input script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing q_safety script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing q_setpoint_mux script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing q_supervision script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing q_vertiport_tracking script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing q_wp1_test script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing setpoint_mux script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+Installing vertiport_tracking script to /workspace/ros2/ws/src/drone_control/install/drone_control/lib/drone_control
+
+Installed /workspace/ros2/ws/src/drone_control/build/drone_control
+running symlink_data
+creating /workspace/ros2/ws/src/drone_control/install/drone_control/share/ament_index
+creating /workspace/ros2/ws/src/drone_control/install/drone_control/share/ament_index/resource_index
+creating /workspace/ros2/ws/src/drone_control/install/drone_control/share/ament_index/resource_index/packages
+symbolically linking /workspace/ros2/ws/src/drone_control/build/drone_control/resource/drone_control -> /workspace/ros2/ws/src/drone_control/install/drone_control/share/ament_index/resource_index/packages
+symbolically linking /workspace/ros2/ws/src/drone_control/build/drone_control/package.xml -> /workspace/ros2/ws/src/drone_control/install/drone_control/share/drone_control
+creating /workspace/ros2/ws/src/drone_control/install/drone_control/share/drone_control/launch
+symbolically linking /workspace/ros2/ws/src/drone_control/build/drone_control/launch/q_mission_system.launch.py -> /workspace/ros2/ws/src/drone_control/install/drone_control/share/drone_control/launch
+symbolically linking /workspace/ros2/ws/src/drone_control/build/drone_control/launch/mission_system.launch.py -> /workspace/ros2/ws/src/drone_control/install/drone_control/share/drone_control/launch

@@ -1,0 +1,344 @@
+module_name: mixer_module
+
+parameters:
+    - group: VTOL PWM Thrust Map
+      definitions:
+        VT_MAP_EN:
+            description:
+                short: Enable measured VTOL PWM thrust maps
+                long: Applies to selected unidirectional motors on standard PWM. The lift table and motor function assignments must be valid.
+            type: boolean
+            default: 0
+            reboot_required: true
+        VT_MAP_MC:
+            description:
+                short: Mask of the four lift motor functions
+                long: Bit 0 is Motor 1 through bit 11 for Motor 12. Exactly four bits must be set.
+            type: int32
+            min: 0
+            max: 4095
+            default: 0
+            reboot_required: true
+        VT_MAP_PSH:
+            description:
+                short: Pusher motor function number
+                long: Motor 1 through Motor 12. Zero is unconfigured. The pusher must be outside the lift motor mask.
+            type: int32
+            min: 0
+            max: 12
+            default: 0
+            reboot_required: true
+        VT_PSH_SCALE:
+            description:
+                short: Original pusher calibration ratio
+                long: Pusher-only correction relative to the original 0.65 ratio. The independent VT_PSH_T table stores the original pusher thrust including that ratio. Its effective multiplier is this parameter divided by 0.65.
+            type: float
+            default: 0.65
+            min: 0.01
+            max: 10.0
+            decimal: 4
+            reboot_required: true
+        VT_MC_T0:
+            description:
+                short: Single lift motor thrust at 1150 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 0.344678
+            reboot_required: true
+        VT_MC_T1:
+            description:
+                short: Single lift motor thrust at 1200 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 1.305564
+            reboot_required: true
+        VT_MC_T2:
+            description:
+                short: Single lift motor thrust at 1250 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 2.732177
+            reboot_required: true
+        VT_MC_T3:
+            description:
+                short: Single lift motor thrust at 1300 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 4.497627
+            reboot_required: true
+        VT_MC_T4:
+            description:
+                short: Single lift motor thrust at 1350 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 6.996011
+            reboot_required: true
+        VT_MC_T5:
+            description:
+                short: Single lift motor thrust at 1400 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 9.570170
+            reboot_required: true
+        VT_MC_T6:
+            description:
+                short: Single lift motor thrust at 1450 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 12.856357
+            reboot_required: true
+        VT_MC_T7:
+            description:
+                short: Single lift motor thrust at 1500 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 15.905120
+            reboot_required: true
+        VT_MC_T8:
+            description:
+                short: Single lift motor thrust at 1550 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 19.121750
+            reboot_required: true
+        VT_MC_T9:
+            description:
+                short: Single lift motor thrust at 1600 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 21.930061
+            reboot_required: true
+        VT_MC_T10:
+            description:
+                short: Single lift motor thrust at 1650 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 25.439308
+            reboot_required: true
+        VT_MC_T11:
+            description:
+                short: Single lift motor thrust at 1700 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 28.793101
+            reboot_required: true
+        VT_MC_T12:
+            description:
+                short: Single lift motor thrust at 1750 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 32.834823
+            reboot_required: true
+        VT_MC_T13:
+            description:
+                short: Single lift motor thrust at 1800 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 35.403626
+            reboot_required: true
+        VT_MC_T14:
+            description:
+                short: Single lift motor thrust at 1850 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 37.972429
+            reboot_required: true
+        VT_MC_T15:
+            description:
+                short: Single lift motor thrust at 1900 us
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 40.541232
+            reboot_required: true
+        VT_PSH_T0:
+            description:
+                short: Preserved pusher thrust at 1150 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 0.145020187
+            reboot_required: true
+        VT_PSH_T1:
+            description:
+                short: Preserved pusher thrust at 1200 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 0.528450608
+            reboot_required: true
+        VT_PSH_T2:
+            description:
+                short: Preserved pusher thrust at 1250 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 1.11847186
+            reboot_required: true
+        VT_PSH_T3:
+            description:
+                short: Preserved pusher thrust at 1300 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 1.89467645
+            reboot_required: true
+        VT_PSH_T4:
+            description:
+                short: Preserved pusher thrust at 1350 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 2.81154752
+            reboot_required: true
+        VT_PSH_T5:
+            description:
+                short: Preserved pusher thrust at 1400 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 3.94969749
+            reboot_required: true
+        VT_PSH_T6:
+            description:
+                short: Preserved pusher thrust at 1450 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 5.2606039
+            reboot_required: true
+        VT_PSH_T7:
+            description:
+                short: Preserved pusher thrust at 1500 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 6.59469318
+            reboot_required: true
+        VT_PSH_T8:
+            description:
+                short: Preserved pusher thrust at 1550 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 8.41319656
+            reboot_required: true
+        VT_PSH_T9:
+            description:
+                short: Preserved pusher thrust at 1600 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 9.77332211
+            reboot_required: true
+        VT_PSH_T10:
+            description:
+                short: Preserved pusher thrust at 1650 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 11.5863295
+            reboot_required: true
+        VT_PSH_T11:
+            description:
+                short: Preserved pusher thrust at 1700 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 13.3887901
+            reboot_required: true
+        VT_PSH_T12:
+            description:
+                short: Preserved pusher thrust at 1750 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 14.8228731
+            reboot_required: true
+        VT_PSH_T13:
+            description:
+                short: Preserved pusher thrust at 1800 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 16.4196644
+            reboot_required: true
+        VT_PSH_T14:
+            description:
+                short: Preserved pusher thrust at 1850 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 18.192852
+            reboot_required: true
+        VT_PSH_T15:
+            description:
+                short: Preserved pusher thrust at 1900 us
+                long: Frozen from the previous firmware using its original MC table and 0.65 ratio. Future MC parameter changes are independent.
+            type: float
+            unit: N
+            min: 0.0
+            decimal: 6
+            default: 19.6548042
+            reboot_required: true

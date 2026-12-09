@@ -1,0 +1,94 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #viewport, #scene { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+
+body { background: #f7f9fc; color: #111827; }
+
+#viewport { position: relative; min-width: 320px; min-height: 250px; }
+#scene canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+.titlebar {
+  position: absolute;
+  inset: 16px 16px auto 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+h1 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: 0; }
+.titlebar p { margin: 3px 0 0; color: #475569; font-size: 11px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+button {
+  pointer-events: auto;
+  color: #1f2937;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 6px 9px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { background: #fff; border-color: #94a3b8; }
+
+.telemetry {
+  position: absolute;
+  left: 18px;
+  bottom: 17px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(190px, 1fr));
+  gap: 4px 16px;
+  max-width: min(560px, calc(100% - 36px));
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(203, 213, 225, 0.92);
+  border-radius: 6px;
+  backdrop-filter: blur(5px);
+  pointer-events: none;
+}
+
+.telemetry div { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; min-width: 0; }
+.telemetry span { color: #64748b; font-size: 10px; font-weight: 700; }
+.telemetry strong { color: #0f172a; font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+.legend {
+  position: absolute;
+  top: 62px;
+  left: 18px;
+  display: flex;
+  gap: 11px;
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.legend .x { color: #dc2626; }
+.legend .y { color: #15803d; }
+.legend .z { color: #2563eb; }
+
+.connection {
+  position: absolute;
+  top: 63px;
+  right: 18px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0;
+  background: #dcfce7;
+  color: #166534;
+  pointer-events: none;
+}
+.connection.waiting { background: #fef3c7; color: #92400e; }
+
+@media (max-width: 720px) {
+  .telemetry { grid-template-columns: 1fr; max-width: calc(100% - 36px); }
+  .titlebar p { max-width: 55vw; }
+  .connection { top: 88px; }
+}

@@ -1,0 +1,54 @@
+ # 이 파일은 장치마다 다른 값만 모아 둔 설정표입니다. 실행 순서는 README.md에 있습니다.
+# null = 아직 미입력 / false = 아직 확인하지 않음 / s = 초 / us = 마이크로초 / n = 뉴턴.
+# 한 번에 채우지 마세요: README 2단계=계수, 3단계=GPIO, 4단계=통신·PWM, 5단계=확인 표시.
+# --simulate는 내부 복사본에 가짜 값을 쓰므로 여기의 null/false를 고칠 필요가 없습니다.
+pixhawk:
+  # [4단계에서 입력] Pixhawk와 대화할 주소, ESC 연결 위치, 실제로 확인한 PWM 범위.
+  port: "/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0"                 # Jetson의 USB-TTL 포트 경로. /dev/serial/by-id/... 또는 실제 ttyUSB 경로
+  baud: 115200             # 통신 속도. Pixhawk TELEM3 설정과 같은 숫자
+  target_system: 1        # 받는 Pixhawk의 ID. QGC의 MAV_SYS_ID 값 확인
+  target_component: 1       # 받는 비행제어기 구성요소 ID. 실제 값이 1이면 유지
+  source_system: 245        # 보내는 Python 프로그램의 ID. 받는 ID와 달라야 함
+  source_component: 191     # 보내는 프로그램의 구성요소 ID. 충돌 없으면 유지
+  output_channel: 1      # ESC를 꽂은 I/O PWM MAIN의 물리 채널 번호 1~8
+  motor_function: 101       # 그 채널에 배정한 기능. Motor 1=101, Motor 2=102. 채널 번호와 별개
+  pwm_min_us: 1100           # 최소 운전 펄스 폭. PWM_MAIN_MINx와 같게 입력 (정지값과 다름)
+  pwm_max_us: 1900           # 최대 펄스 폭. PWM_MAIN_MAXx와 같게 입력
+  pwm_disarmed_us: 1000      # 정지 펄스 폭. PWM_MAIN_DISx와 같게 입력하고 실제 정지 확인
+  # [기본 유지] 명령 응답/통신 끊김/측정 프로그램 멈춤을 알아차리는 시간 설정.
+  refresh_s: 0.2
+  ack_timeout_s: 0.25        # 명령을 받았다는 ACK 응답을 기다리는 최대 시간
+  command_timeout_s: 1.5     # 갱신이 끊기면 PX4 시험 명령이 만료될 시간. 0 초과 3 이하
+  heartbeat_timeout_s: 3.0   # Pixhawk 상태 메시지가 이 시간 안에 안 오면 중단
+  connect_timeout_s: 10.0    # 최초 상태/개별 설정 응답을 기다리는 최대 시간
+  main_lease_s: 1.0          # 실험 쪽 진행 확인이 이 시간 넘게 멎으면 명령 갱신 중단
+  bench_verified: true     # [5단계] 무프로펠러 회전 및 시험 OFF 후 정지를 직접 확인했을 때 true
+battery:
+  id: 0                    # Pixhawk 첫 번째 파워 모듈의 BATTERY_STATUS ID
+  max_age_s: 2.0            # 이 시간보다 오래된 전압은 측정에 사용하지 않음
+  wait_timeout_s: 5.0       # 출력 시작 전 배터리 전압을 기다리는 시간
+hx711:
+  # [3단계에서 입력] Uno 핀 번호가 아니라 Jetson 40핀 헤더의 물리 BOARD 번호입니다.
+  dout_pin: 7           # HX711 DOUT/DT → Jetson 입력 핀
+  sck_pin: 15           # HX711 SCK/CLK → Jetson 출력 핀
+  rate_sps: 10               # 실제 RATE LOW=초당 10변환, HIGH=80. 이 숫자로 하드웨어 속도가 바뀌지는 않음
+  gain: 128                 # 센서 입력 증폭률. 현재 코드는 A 채널/128배만 지원하므로 유지
+  read_timeout_s: 0.5        # 새 센서 값이 준비되기를 기다리는 최대 시간
+  max_sck_high_us: 50.0      # 읽기 신호의 HIGH 시간 검사 상한. 위반 시 실험 중단. 늘려서 회피하지 않음
+  timing_verified: false    # [3단계] 실제 장비/부하에서 신호 파형을 확인했을 때만 true
+  allow_unverified_timing: true # 파형 미실측을 기록한 채 native-c 시간 검사로 진행할 때 true
+  logic_3v3_verified: true  # [3단계] Jetson에 들어오는 신호의 3.3V 호환/공통접지를 확인했을 때만 true
+calibration:
+  counts_per_kg: 437966.593750        # [2단계] 추 총무게를 원하는 만큼 기록하고 STOP 때 나온 계수 복사. 부호 보존, 추가 1000배 안 함
+  tare_samples: 20           # 매 실험 전 정지 상태에서 영점 평균을 낼 개수. 본 측정 개수와 별개
+  gravity_m_s2: 9.80665       # kg를 힘 N으로 바꾸는 중력가속도. 유지
+experiment:
+  stabilization_s: 10.0      # PWM 출력을 시작한 뒤 본 측정 전에 기다리는 시간. 최소 10초
+  discard_after_start: 5    # 안정화가 끝나면 오래된 센서 값 5개를 버린 뒤 본 측정
+  max_invalid_samples: 5    # 일반 읽기 오류 누적 5개까지 제외, 6번째 중단. 타이밍/영점 오류는 즉시 중단
+  max_duration_s: 300.0      # 실험 진행 상한 5분. 영점/안정화/측정 포함, 입력/통신 연결 대기 제외
+  max_abs_thrust_n: 35     # [5단계] 이 힘 N의 절댓값을 넘으면 중단. 로드셀·고정부 허용 범위 안에서 결정
+  esc_high_hold_s: 5.0       # 별도 ESC 교정 모드에서만 높은 PWM을 유지할 시간. 제조사 절차에 맞춤
+  esc_low_hold_s: 5.0        # 별도 ESC 교정 모드에서만 낮은 PWM을 유지할 시간. 일반 측정에는 쓰지 않음
+logging:
+  results_dir: data/results  # CSV/요약 JSON 저장 폴더. config.yaml 위치 기준. 유지

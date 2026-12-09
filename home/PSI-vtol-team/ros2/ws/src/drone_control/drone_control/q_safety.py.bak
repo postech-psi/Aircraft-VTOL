@@ -1,0 +1,1118 @@
+from __future__ import annotations
+
+import math
+import time
+from typing import Optional
+
+import rclpy
+from px4_msgs.msg import (
+    SensorCombined,
+    VehicleAttitude,
+    VehicleCommand,
+    VehicleCommandAck,
+    VehicleLandDetected,
+    VehicleLocalPosition,
+    VehicleStatus,
+)
+from rclpy.node import Node
+from rclpy.qos import (
+    QoSDurabilityPolicy,
+    QoSHistoryPolicy,
+    QoSProfile,
+    QoSReliabilityPolicy,
+)
+from std_msgs.msg import String
+
+
+class SafetyMonitor(Node):
+
+    def __init__(self) -> None:
+        super().__init__("q_safety")
+
+        # ==================================================
+        # 안전 판정 파라미터
+        # ==================================================
+
+        # roll 또는 pitch 절댓값이 이 각도를 넘으면 위험 후보
+        self.declare_parameter(
+            "max_tilt_deg",
+            40.0,
+        )
+
+        # roll 또는 pitch 각속도가 이 값을 넘으면 위험 후보
+        self.declare_parameter(
+            "max_roll_pitch_rate_deg_s",
+            120.0,
+        )
+
+        # 기울기 초과가 이 시간 이상 지속되어야 비상착륙
+        self.declare_parameter(
+            "tilt_confirm_s",
+            0.40,
+        )
+
+        # 각속도 초과가 이 시간 이상 지속되어야 비상착륙
+        self.declare_parameter(
+            "rate_confirm_s",
+            0.25,
+        )
+
+        # Arm 직후 순간적인 기체 움직임은 감시하지 않음
+        self.declare_parameter(
+            "arming_grace_s",
+            2.0,
+        )
+
+        # 자세 데이터가 이 시간 이상 갱신되지 않으면 stale 처리
+        self.declare_parameter(
+            "sensor_timeout_s",
+            0.50,
+        )
+
+        # 비상 LAND 명령 재전송 간격
+        self.declare_parameter(
+            "land_retry_s",
+            0.50,
+        )
+
+        # SAFETY_OK 상태 출력 주기
+        self.declare_parameter(
+            "status_period_s",
+            1.00,
+        )
+
+        # 비상착륙 시 지면의 Local NED Z 좌표
+        self.declare_parameter(
+            "emergency_ground_z_ned",
+            0.0,
+        )
+
+        # 지면과의 Z 오차가 이 값 이하면 DISARM
+        self.declare_parameter(
+            "emergency_disarm_z_error_m",
+            0.20,
+        )
+
+        # DISARM할 때 허용하는 최대 수직속도
+        self.declare_parameter(
+            "emergency_disarm_max_vz_mps",
+            0.20,
+        )
+
+        # ==================================================
+        # 파라미터 읽기
+        # ==================================================
+
+        self.max_tilt_rad = math.radians(
+            float(
+                self.get_parameter(
+                    "max_tilt_deg"
+                ).value
+            )
+        )
+
+        self.max_roll_pitch_rate_rad_s = math.radians(
+            float(
+                self.get_parameter(
+                    "max_roll_pitch_rate_deg_s"
+                ).value
+            )
+        )
+
+        self.tilt_confirm_s = float(
+            self.get_parameter(
+                "tilt_confirm_s"
+            ).value
+        )
+
+        self.rate_confirm_s = float(
+            self.get_parameter(
+                "rate_confirm_s"
+            ).value
+        )
+
+        self.arming_grace_s = float(
+            self.get_parameter(
+                "arming_grace_s"
+            ).value
+        )
+
+        self.sensor_timeout_s = float(
+            self.get_parameter(
+                "sensor_timeout_s"
+            ).value
+        )
+
+        self.land_retry_s = float(
+            self.get_parameter(
+                "land_retry_s"
+            ).value
+        )
+
+        self.status_period_s = float(
+            self.get_parameter(
+                "status_period_s"
+            ).value
+        )
+
+        self.emergency_ground_z_ned = float(
+            self.get_parameter(
+                "emergency_ground_z_ned"
+            ).value
+        )
+
+        self.emergency_disarm_z_error_m = float(
+            self.get_parameter(
+                "emergency_disarm_z_error_m"
+            ).value
+        )
+
+        self.emergency_disarm_max_vz_mps = float(
+            self.get_parameter(
+                "emergency_disarm_max_vz_mps"
+            ).value
+        )
+
+        self.validate_parameters()
+
+        # ==================================================
+        # 현재 자세 및 각속도
+        # ==================================================
+
+        self.roll = 0.0
+        self.pitch = 0.0
+
+        self.roll_rate = 0.0
+        self.pitch_rate = 0.0
+
+        # 마지막으로 정상 자세 데이터를 받은 시간
+        self.last_attitude_stamp = 0.0
+
+        # 마지막으로 정상 각속도 데이터를 받은 시간
+        self.last_rate_stamp = 0.0
+
+        # ==================================================
+        # PX4 및 미션 상태
+        # ==================================================
+
+        self.arming_state = (
+            VehicleStatus.ARMING_STATE_DISARMED
+        )
+
+        # 아직 land detector 메시지를 받지 않았으면 None
+        self.vehicle_landed: Optional[bool] = None
+
+        self.current_z: Optional[float] = None
+        self.current_vz: Optional[float] = None
+        self.last_local_position_stamp = 0.0
+        self.disarm_command_sent = False
+        self.last_disarm_command_stamp = 0.0
+
+        self.mission_state = "INACTIVE"
+
+        # Arm된 시간
+        self.armed_since: Optional[float] = None
+
+        # 기울기 초과가 시작된 시간
+        self.tilt_bad_since: Optional[float] = None
+
+        # 각속도 초과가 시작된 시간
+        self.rate_bad_since: Optional[float] = None
+
+        # ==================================================
+        # 비상착륙 상태
+        # ==================================================
+
+        self.emergency_active = False
+        self.emergency_reason = ""
+
+        self.last_land_command_stamp = 0.0
+        self.last_status_stamp = 0.0
+
+        # ==================================================
+        # QoS
+        # ==================================================
+
+        qos_sub = QoSProfile(
+            reliability=QoSReliabilityPolicy.BEST_EFFORT,
+            durability=QoSDurabilityPolicy.VOLATILE,
+            history=QoSHistoryPolicy.KEEP_LAST,
+            depth=1,
+        )
+
+        qos_pub = QoSProfile(
+            reliability=QoSReliabilityPolicy.BEST_EFFORT,
+            durability=QoSDurabilityPolicy.TRANSIENT_LOCAL,
+            history=QoSHistoryPolicy.KEEP_LAST,
+            depth=1,
+        )
+
+        # ==================================================
+        # PX4 subscriptions
+        # ==================================================
+
+        self.attitude_sub = self.create_subscription(
+            VehicleAttitude,
+            "/fmu/out/vehicle_attitude",
+            self.attitude_callback,
+            qos_sub,
+        )
+
+        self.angular_velocity_sub = self.create_subscription(
+            SensorCombined,
+            "/fmu/out/sensor_combined",
+            self.angular_velocity_callback,
+            qos_sub,
+        )
+
+        self.vehicle_status_sub = self.create_subscription(
+            VehicleStatus,
+            "/fmu/out/vehicle_status_v1",
+            self.vehicle_status_callback,
+            qos_sub,
+        )
+
+        self.land_detected_sub = self.create_subscription(
+            VehicleLandDetected,
+            "/fmu/out/vehicle_land_detected",
+            self.land_detected_callback,
+            qos_sub,
+        )
+
+        self.command_ack_sub = self.create_subscription(
+            VehicleCommandAck,
+            "/fmu/out/vehicle_command_ack",
+            self.command_ack_callback,
+            qos_sub,
+        )
+
+        self.local_position_sub = self.create_subscription(
+            VehicleLocalPosition,
+            "/fmu/out/vehicle_local_position_v1",
+            self.local_position_callback,
+            qos_sub,
+        )
+
+        # ==================================================
+        # Mission subscriptions
+        # ==================================================
+
+        self.mission_state_sub = self.create_subscription(
+            String,
+            "/mission/state",
+            self.mission_state_callback,
+            10,
+        )
+
+        self.emergency_command_sub = self.create_subscription(
+            String,
+            "/mission/emergency",
+            self.emergency_command_callback,
+            10,
+        )
+
+        # ==================================================
+        # Publishers
+        # ==================================================
+
+        # supervision을 FAILSAFE로 전환
+        self.abort_pub = self.create_publisher(
+            String,
+            "/mission/abort",
+            10,
+        )
+
+        # PX4에 NAV_LAND 명령 전송
+        self.command_pub = self.create_publisher(
+            VehicleCommand,
+            "/fmu/in/vehicle_command",
+            qos_pub,
+        )
+
+        # 안전 상태 출력
+        self.status_pub = self.create_publisher(
+            String,
+            "/safety_monitor/status",
+            10,
+        )
+
+        # 20Hz 안전 감시
+        self.timer = self.create_timer(
+            0.05,
+            self.control_loop,
+        )
+
+        self.get_logger().info(
+            "Safety monitor started: "
+            "manual emergency landing and "
+            "attitude-instability landing are enabled."
+        )
+
+    # ==================================================
+    # Parameter validation
+    # ==================================================
+
+    def local_position_callback(
+        self,
+        msg: VehicleLocalPosition,
+    ) -> None:
+        z = float(msg.z)
+        vz = float(msg.vz)
+
+        if (
+            math.isfinite(z)
+            and math.isfinite(vz)
+        ):
+            self.current_z = z
+            self.current_vz = vz
+
+            self.last_local_position_stamp = (
+                time.monotonic()
+            )
+
+    def validate_parameters(self) -> None:
+        positive_values = {
+            "max_tilt_deg": math.degrees(
+                self.max_tilt_rad
+            ),
+            "max_roll_pitch_rate_deg_s": math.degrees(
+                self.max_roll_pitch_rate_rad_s
+            ),
+            "tilt_confirm_s": self.tilt_confirm_s,
+            "rate_confirm_s": self.rate_confirm_s,
+            "arming_grace_s": self.arming_grace_s,
+            "sensor_timeout_s": self.sensor_timeout_s,
+            "land_retry_s": self.land_retry_s,
+            "status_period_s": self.status_period_s,
+            "emergency_disarm_z_error_m":
+                self.emergency_disarm_z_error_m,
+
+            "emergency_disarm_max_vz_mps":
+                self.emergency_disarm_max_vz_mps,
+        }
+
+        for name, value in positive_values.items():
+            if value <= 0.0:
+                raise ValueError(
+                    f"{name} must be positive"
+                )
+
+        if self.max_tilt_rad >= math.radians(90.0):
+            raise ValueError(
+                "max_tilt_deg must be less than "
+                "90 degrees"
+            )
+
+    def now_us(self) -> int:
+        return int(
+            self.get_clock().now().nanoseconds
+            / 1000
+        )
+
+    # ==================================================
+    # Vehicle attitude
+    # ==================================================
+
+    def attitude_callback(
+        self,
+        msg: VehicleAttitude,
+    ) -> None:
+        if len(msg.q) < 4:
+            return
+
+        # PX4 quaternion 순서:
+        # q = [w, x, y, z]
+        w = float(msg.q[0])
+        x = float(msg.q[1])
+        y = float(msg.q[2])
+        z = float(msg.q[3])
+
+        if not all(
+            math.isfinite(value)
+            for value in (w, x, y, z)
+        ):
+            return
+
+        # Quaternion -> roll
+        sin_roll = 2.0 * (
+            w * x
+            + y * z
+        )
+
+        cos_roll = 1.0 - 2.0 * (
+            x * x
+            + y * y
+        )
+
+        self.roll = math.atan2(
+            sin_roll,
+            cos_roll,
+        )
+
+        # Quaternion -> pitch
+        sin_pitch = 2.0 * (
+            w * y
+            - z * x
+        )
+
+        sin_pitch = max(
+            -1.0,
+            min(1.0, sin_pitch),
+        )
+
+        self.pitch = math.asin(
+            sin_pitch
+        )
+
+        self.last_attitude_stamp = (
+            time.monotonic()
+        )
+
+    # ==================================================
+    # Vehicle angular velocity
+    # ==================================================
+
+    def angular_velocity_callback(
+        self,
+        msg: SensorCombined,
+    ) -> None:
+        if len(msg.gyro_rad) < 3:
+            return
+
+        # SensorCombined의 gyro_rad는
+        # body FRD 좌표계 각속도이며 단위는 rad/s
+        roll_rate = float(msg.gyro_rad[0])
+        pitch_rate = float(msg.gyro_rad[1])
+
+        if not (
+            math.isfinite(roll_rate)
+            and math.isfinite(pitch_rate)
+        ):
+            return
+
+        self.roll_rate = roll_rate
+        self.pitch_rate = pitch_rate
+        self.last_rate_stamp = time.monotonic()
+
+    # ==================================================
+    # Vehicle status
+    # ==================================================
+
+    def vehicle_status_callback(
+        self,
+        msg: VehicleStatus,
+    ) -> None:
+        previous_state = self.arming_state
+
+        self.arming_state = int(
+            msg.arming_state
+        )
+
+        just_armed = (
+            self.arming_state
+            == VehicleStatus.ARMING_STATE_ARMED
+            and previous_state
+            != VehicleStatus.ARMING_STATE_ARMED
+        )
+
+        just_disarmed = (
+            self.arming_state
+            == VehicleStatus.ARMING_STATE_DISARMED
+            and previous_state
+            != VehicleStatus.ARMING_STATE_DISARMED
+        )
+
+        # 새 미션에서 Arm되면 안전감시 상태 초기화
+        if just_armed:
+            self.disarm_command_sent = False
+            self.last_disarm_command_stamp = 0.0
+            self.armed_since = (
+                time.monotonic()
+            )
+
+            self.emergency_active = False
+            self.emergency_reason = ""
+
+            self.last_land_command_stamp = 0.0
+
+            self.reset_detection()
+
+            self.get_logger().info(
+                "Vehicle armed. "
+                "Safety monitoring grace period started."
+            )
+
+        # 비상착륙 후 Disarm되면 완료 처리
+        if just_disarmed:
+            self.disarm_command_sent = False
+            self.last_disarm_command_stamp = 0.0
+            if self.emergency_active:
+                self.get_logger().warn(
+                    "Emergency landing finished: "
+                    "vehicle is DISARMED."
+                )
+
+                self.publish_status(
+                    "EMERGENCY_LANDING_COMPLETE|"
+                    f"{self.emergency_reason}"
+                )
+
+            self.armed_since = None
+
+            self.emergency_active = False
+            self.emergency_reason = ""
+
+            self.reset_detection()
+
+    # ==================================================
+    # Land detector
+    # ==================================================
+
+    def land_detected_callback(
+        self,
+        msg: VehicleLandDetected,
+    ) -> None:
+        self.vehicle_landed = bool(
+            msg.landed
+        )
+
+    # ==================================================
+    # Mission state
+    # ==================================================
+
+    def mission_state_callback(
+        self,
+        msg: String,
+    ) -> None:
+        self.mission_state = (
+            msg.data.strip()
+        )
+
+    # ==================================================
+    # PX4 command acknowledgement
+    # ==================================================
+
+    def command_ack_callback(
+        self,
+        msg: VehicleCommandAck,
+    ) -> None:
+        command = int(msg.command)
+        result = int(msg.result)
+
+        if command == VehicleCommand.VEHICLE_CMD_NAV_LAND:
+            command_name = "NAV_LAND"
+
+        elif (
+            command
+            == VehicleCommand.VEHICLE_CMD_COMPONENT_ARM_DISARM
+        ):
+            command_name = "ARM_DISARM"
+
+        else:
+            return
+
+        if result == 0:
+            self.get_logger().warn(
+                f"PX4 accepted {command_name} command."
+            )
+        else:
+            self.get_logger().error(
+                f"PX4 rejected {command_name} command: "
+                f"result={result}"
+            )
+
+    # ==================================================
+    # Manual Emergency landing command
+    # ==================================================
+
+    @staticmethod
+    def normalize_command(
+        text: str,
+    ) -> str:
+        normalized = (
+            text.strip()
+            .upper()
+            .replace("_", " ")
+            .replace("-", " ")
+        )
+
+        return " ".join(
+            normalized.split()
+        )
+
+    def emergency_command_callback(
+        self,
+        msg: String,
+    ) -> None:
+        raw_command = msg.data
+
+        command = self.normalize_command(
+            raw_command
+        )
+
+        accepted_commands = {
+            "EMERGENCY LANDING",
+            "EMERGENCY LAND",
+            "LAND NOW",
+            "비상 착륙",
+            "비상착륙",
+        }
+
+        if command not in accepted_commands:
+            self.get_logger().warn(
+                "Unknown emergency command: "
+                f"{raw_command!r}"
+            )
+
+            return
+
+        if (
+            self.arming_state
+            != VehicleStatus.ARMING_STATE_ARMED
+        ):
+            self.get_logger().warn(
+                "Emergency landing command received, "
+                "but the vehicle is not armed."
+            )
+
+        self.trigger_emergency(
+            "manual Emergency landing command"
+        )
+
+    # ==================================================
+    # Detection reset
+    # ==================================================
+
+    def reset_detection(self) -> None:
+        self.tilt_bad_since = None
+        self.rate_bad_since = None
+
+    # ==================================================
+    # Status publishing
+    # ==================================================
+
+    def publish_status(
+        self,
+        text: str,
+    ) -> None:
+        msg = String()
+        msg.data = text
+
+        self.status_pub.publish(
+            msg
+        )
+
+    # ==================================================
+    # Mission FAILSAFE request
+    # ==================================================
+
+    def request_mission_failsafe(
+        self,
+        reason: str,
+    ) -> None:
+        msg = String()
+
+        msg.data = (
+            f"FAILSAFE|{reason}"
+        )
+
+        self.abort_pub.publish(
+            msg
+        )
+
+        self.get_logger().error(
+            "Mission FAILSAFE requested: "
+            f"{reason}"
+        )
+
+    # ==================================================
+    # PX4 NAV_LAND request
+    # ==================================================
+
+    def request_land(self) -> None:
+        now = time.monotonic()
+
+        if (
+            now - self.last_land_command_stamp
+            < self.land_retry_s
+        ):
+            return
+
+        self.last_land_command_stamp = now
+
+        msg = VehicleCommand()
+
+        msg.timestamp = self.now_us()
+
+        msg.command = (
+            VehicleCommand.VEHICLE_CMD_NAV_LAND
+        )
+
+        # 특정 위도/경도 목표를 지정하지 않고
+        # 현재 위치에서 PX4 LAND 모드 실행
+        msg.param1 = math.nan
+        msg.param2 = math.nan
+        msg.param3 = math.nan
+        msg.param4 = math.nan
+        msg.param5 = math.nan
+        msg.param6 = math.nan
+        msg.param7 = math.nan
+
+        msg.target_system = 1
+        msg.target_component = 1
+
+        msg.source_system = 1
+        msg.source_component = 1
+
+        msg.from_external = True
+
+        self.command_pub.publish(
+            msg
+        )
+
+        self.get_logger().error(
+            "Emergency NAV_LAND command sent."
+        )
+
+    def request_force_disarm(self) -> None:
+        now = time.monotonic()
+
+        # DISARM 명령을 land_retry_s 간격으로 재전송
+        if (
+            now - self.last_disarm_command_stamp
+            < self.land_retry_s
+        ):
+            return
+
+        self.last_disarm_command_stamp = now
+
+        msg = VehicleCommand()
+
+        msg.timestamp = self.now_us()
+
+        msg.command = (
+            VehicleCommand
+            .VEHICLE_CMD_COMPONENT_ARM_DISARM
+        )
+
+        # param1=0: DISARM
+        msg.param1 = 0.0
+
+        # PX4 강제 DISARM magic number
+        msg.param2 = 21196.0
+
+        msg.param3 = 0.0
+        msg.param4 = 0.0
+        msg.param5 = 0.0
+        msg.param6 = 0.0
+        msg.param7 = 0.0
+
+        msg.target_system = 1
+        msg.target_component = 1
+
+        msg.source_system = 1
+        msg.source_component = 1
+
+        msg.from_external = True
+
+        self.command_pub.publish(msg)
+
+        if not self.disarm_command_sent:
+            self.disarm_command_sent = True
+
+            self.get_logger().fatal(
+                "Emergency force DISARM sent: "
+                f"z={self.current_z:.3f}, "
+                f"vz={self.current_vz:.3f}"
+            )
+
+            self.publish_status(
+                "EMERGENCY_NEAR_GROUND_DISARM"
+            )
+        else:
+            self.get_logger().warn(
+                "Emergency force DISARM retried: "
+                f"z={self.current_z:.3f}, "
+                f"vz={self.current_vz:.3f}"
+            )
+
+    def trigger_emergency(
+        self,
+        reason: str,
+    ) -> None:
+        # 이미 비상착륙이 실행 중이면 중복 실행하지 않음
+        if self.emergency_active:
+            return
+
+        self.emergency_active = True
+        self.emergency_reason = reason
+
+        self.reset_detection()
+
+        self.get_logger().fatal(
+            "Emergency landing triggered: "
+            f"{reason}"
+        )
+
+        self.publish_status(
+            f"EMERGENCY_LANDING|{reason}"
+        )
+
+        # 기존 generator/vertiport 제어 중지
+        self.request_mission_failsafe(
+            reason
+        )
+
+        # PX4 내장 LAND 실행
+        self.request_land()
+
+    # ==================================================
+    # Sensor freshness
+    # ==================================================
+
+    def sensors_are_fresh(
+        self,
+        now: float,
+    ) -> bool:
+        attitude_fresh = (
+            self.last_attitude_stamp > 0.0
+            and (
+                now - self.last_attitude_stamp
+                <= self.sensor_timeout_s
+            )
+        )
+
+        rate_fresh = (
+            self.last_rate_stamp > 0.0
+            and (
+                now - self.last_rate_stamp
+                <= self.sensor_timeout_s
+            )
+        )
+
+        return (
+            attitude_fresh
+            and rate_fresh
+        )
+
+    # ==================================================
+    # Normal status
+    # ==================================================
+
+    def publish_normal_status(
+        self,
+        now: float,
+    ) -> None:
+        if (
+            now - self.last_status_stamp
+            < self.status_period_s
+        ):
+            return
+
+        self.last_status_stamp = now
+
+        self.publish_status(
+            "SAFETY_OK|"
+            f"state={self.mission_state}|"
+            f"roll={math.degrees(self.roll):.1f}|"
+            f"pitch={math.degrees(self.pitch):.1f}|"
+            f"p={math.degrees(self.roll_rate):.1f}|"
+            f"q={math.degrees(self.pitch_rate):.1f}"
+        )
+
+    # ==================================================
+    # Main safety loop
+    # ==================================================
+
+    def control_loop(self) -> None:
+        now = time.monotonic()
+
+        # --------------------------------------------------
+        # 비상착륙이 이미 시작됨
+        # --------------------------------------------------
+        if self.emergency_active:
+            if (
+                self.arming_state
+                == VehicleStatus.ARMING_STATE_ARMED
+            ):
+                position_fresh = (
+                    self.current_z is not None
+                    and self.current_vz is not None
+                    and self.last_local_position_stamp > 0.0
+                    and (
+                        now - self.last_local_position_stamp
+                        <= self.sensor_timeout_s
+                    )
+                )
+
+                if position_fresh:
+                    z_error = abs(
+                        self.current_z
+                        - self.emergency_ground_z_ned
+                    )
+
+                    near_ground_ready = (
+                        z_error
+                        <= self.emergency_disarm_z_error_m
+                        and abs(self.current_vz)
+                        <= self.emergency_disarm_max_vz_mps
+                    )
+
+                    if near_ground_ready:
+                        self.request_force_disarm()
+                        return
+
+                # 아직 지면에서 10cm 이내가 아니면
+                # PX4 LAND 명령을 계속 보낸다.
+                self.request_land()
+
+            return
+
+        # --------------------------------------------------
+        # Disarmed이면 감시하지 않음
+        # --------------------------------------------------
+        if (
+            self.arming_state
+            != VehicleStatus.ARMING_STATE_ARMED
+        ):
+            self.reset_detection()
+            return
+
+        # --------------------------------------------------
+        # 지상에서는 감시하지 않음
+        # --------------------------------------------------
+        if self.vehicle_landed is True:
+            self.reset_detection()
+            return
+
+        # --------------------------------------------------
+        # Arm 직후 grace period
+        # --------------------------------------------------
+        if (
+            self.armed_since is None
+            or (
+                now - self.armed_since
+                < self.arming_grace_s
+            )
+        ):
+            self.reset_detection()
+            return
+
+        # --------------------------------------------------
+        # 센서 데이터 freshness 검사
+        # --------------------------------------------------
+        if not self.sensors_are_fresh(now):
+            self.reset_detection()
+
+            if (
+                self.arming_state
+                == VehicleStatus.ARMING_STATE_ARMED
+                and self.vehicle_landed is not True
+            ):
+                self.trigger_emergency(
+                    "attitude or angular velocity data stale"
+                )
+            return
+
+        # --------------------------------------------------
+        # 현재 기울기 및 각속도 계산
+        # --------------------------------------------------
+        tilt = max(
+            abs(self.roll),
+            abs(self.pitch),
+        )
+
+        roll_pitch_rate = max(
+            abs(self.roll_rate),
+            abs(self.pitch_rate),
+        )
+
+        # --------------------------------------------------
+        # 기울기 임계값 초과 시간 측정
+        # --------------------------------------------------
+        if tilt > self.max_tilt_rad:
+            if self.tilt_bad_since is None:
+                self.tilt_bad_since = now
+        else:
+            self.tilt_bad_since = None
+
+        # --------------------------------------------------
+        # 각속도 임계값 초과 시간 측정
+        # --------------------------------------------------
+        if (
+            roll_pitch_rate
+            > self.max_roll_pitch_rate_rad_s
+        ):
+            if self.rate_bad_since is None:
+                self.rate_bad_since = now
+        else:
+            self.rate_bad_since = None
+
+        # --------------------------------------------------
+        # 지속시간 조건 검사
+        # --------------------------------------------------
+        tilt_confirmed = (
+            self.tilt_bad_since is not None
+            and (
+                now - self.tilt_bad_since
+                >= self.tilt_confirm_s
+            )
+        )
+
+        rate_confirmed = (
+            self.rate_bad_since is not None
+            and (
+                now - self.rate_bad_since
+                >= self.rate_confirm_s
+            )
+        )
+
+        # --------------------------------------------------
+        # 비정상 기울기
+        # --------------------------------------------------
+        if tilt_confirmed:
+            self.trigger_emergency(
+                "excessive tilt: "
+                f"roll={math.degrees(self.roll):.1f} deg, "
+                f"pitch={math.degrees(self.pitch):.1f} deg"
+            )
+
+            return
+
+        # --------------------------------------------------
+        # 비정상 roll/pitch 각속도
+        # --------------------------------------------------
+        if rate_confirmed:
+            self.trigger_emergency(
+                "excessive roll/pitch rate: "
+                f"p={math.degrees(self.roll_rate):.1f} deg/s, "
+                f"q={math.degrees(self.pitch_rate):.1f} deg/s"
+            )
+
+            return
+
+        self.publish_normal_status(
+            now
+        )
+
+
+def main(args=None) -> None:
+    rclpy.init(args=args)
+
+    node = SafetyMonitor()
+
+    try:
+        rclpy.spin(node)
+
+    except KeyboardInterrupt:
+        pass
+
+    finally:
+        node.destroy_node()
+
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,243 @@
+{
+  "original_firmware_sha256": "8a9a2e1850199876a69423ecaab3b17af4517116a75578768939af7fa0631806",
+  "original_git_hash": "492322acd59ee234b47aa83018d40ca864f78fd8",
+  "mc_lift_n": [
+    0.344678,
+    1.305564,
+    2.732177,
+    4.497627,
+    6.996011,
+    9.57017,
+    12.856357,
+    15.90512,
+    19.12175,
+    21.930061,
+    25.439308,
+    28.793101,
+    32.834823,
+    35.403626,
+    37.972429,
+    40.541232
+  ],
+  "original_lift_float32": [
+    0.22310799360275269,
+    0.8130009770393372,
+    1.7207260131835938,
+    2.914886951446533,
+    4.32545804977417,
+    6.076457977294922,
+    8.093236923217773,
+    10.145682334899902,
+    12.943379402160645,
+    15.035880088806152,
+    17.825122833251953,
+    20.5981388092041,
+    22.804420471191406,
+    25.261022567749023,
+    27.989004135131836,
+    30.238161087036133
+  ],
+  "preserved_pusher_float32": [
+    0.14502018690109253,
+    0.528450608253479,
+    1.1184718608856201,
+    1.8946764469146729,
+    2.8115475177764893,
+    3.949697494506836,
+    5.260603904724121,
+    6.594693183898926,
+    8.413196563720703,
+    9.773322105407715,
+    11.586329460144043,
+    13.388790130615234,
+    14.82287311553955,
+    16.41966438293457,
+    18.192852020263672,
+    19.654804229736328
+  ],
+  "measured_pwm_us": [
+    1150,
+    1200,
+    1250,
+    1300,
+    1350,
+    1400,
+    1450,
+    1500,
+    1550,
+    1600,
+    1650,
+    1700,
+    1750,
+    1800
+  ],
+  "extrapolated_pwm_us": [
+    1850,
+    1900
+  ],
+  "extrapolation_slope_n_per_us": 0.05137605895299999,
+  "accepted_runs": 14,
+  "accepted_samples": 1400,
+  "attempts": [
+    {
+      "run_id": "20261203T014801_143820Z_0763dc65",
+      "pwm_us": 1150,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T014927_225183Z_0a59c51d",
+      "pwm_us": 1200,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T015004_169087Z_6c987617",
+      "pwm_us": 1250,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T015046_193258Z_9b396642",
+      "pwm_us": 1300,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T020421_191057Z_16019375",
+      "pwm_us": 1350,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T020735_230090Z_296a3520",
+      "pwm_us": 1400,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T020808_223127Z_02c69436",
+      "pwm_us": 1450,
+      "status": "failed",
+      "samples": 75,
+      "error": "TimingError: SCK high 상한 추정 74.5 us 초과 (native-c)",
+      "included": false
+    },
+    {
+      "run_id": "20261203T020838_203176Z_8e13ba44",
+      "pwm_us": 1450,
+      "status": "failed",
+      "samples": 0,
+      "error": "TimingError: SCK high 상한 추정 103.3 us 초과 (native-c)",
+      "included": false
+    },
+    {
+      "run_id": "20261203T020856_223764Z_487391a6",
+      "pwm_us": 1450,
+      "status": "failed",
+      "samples": 33,
+      "error": "TimingError: SCK high 상한 추정 50.3 us 초과 (native-c)",
+      "included": false
+    },
+    {
+      "run_id": "20261203T021202_328210Z_514ca3bc",
+      "pwm_us": 1450,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T021228_207003Z_30e1519d",
+      "pwm_us": 1500,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T021300_264790Z_07c88358",
+      "pwm_us": 1550,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T021327_234609Z_dbad8c78",
+      "pwm_us": 1600,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T021357_272615Z_0e08f294",
+      "pwm_us": 1650,
+      "status": "failed",
+      "samples": 0,
+      "error": "TimingError: SCK high 상한 추정 58.1 us 초과 (native-c)",
+      "included": false
+    },
+    {
+      "run_id": "20261203T021407_268908Z_afb5f42a",
+      "pwm_us": 1650,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T021434_300559Z_3cd7c809",
+      "pwm_us": 1700,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T021515_221071Z_55979ee5",
+      "pwm_us": 1750,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T021544_228732Z_7710c996",
+      "pwm_us": 1800,
+      "status": "failed",
+      "samples": 60,
+      "error": "TimingError: SCK high 상한 추정 102.7 us 초과 (native-c)",
+      "included": false
+    },
+    {
+      "run_id": "20261203T021642_240381Z_421c1827",
+      "pwm_us": 1800,
+      "status": "completed",
+      "samples": 100,
+      "error": null,
+      "included": true
+    },
+    {
+      "run_id": "20261203T021734_251903Z_60af8e45",
+      "pwm_us": 1850,
+      "status": "failed",
+      "samples": 0,
+      "error": "TimingError: SCK high 상한 추정 150.3 us 초과 (native-c)",
+      "included": false
+    }
+  ]
+}

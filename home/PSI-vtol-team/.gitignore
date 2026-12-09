@@ -1,0 +1,39 @@
+build/
+install/
+log/
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+.DS_Store
+.vscode/
+.idea/
+
+*.ulg
+*.log
+
+# Environment variables
+.env
+
+# External repositories
+px4/PX4-Autopilot/
+ros2/ws/src/px4_msgs/
+
+# MuJoCo RL generated files
+mujoco_rl/runs/
+mujoco_rl/*.zip
+mujoco_rl/**/*.zip
+mujoco_rl/**/*.pyls
+
+# ML model weights
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+
+# Local vision model directory
+ros2/ws/src/drone_vision/models/
+compose.gpu.old.yaml

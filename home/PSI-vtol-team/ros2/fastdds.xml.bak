@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<dds>
+    <profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+        <data_writer profile_name="default_writer" is_default_profile="true">
+            <historyMemoryPolicy>PREALLOCATED_WITH_REALLOC_MEMORY_MODE</historyMemoryPolicy>
+        </data_writer>
+        <data_reader profile_name="default_reader" is_default_profile="true">
+            <historyMemoryPolicy>PREALLOCATED_WITH_REALLOC_MEMORY_MODE</historyMemoryPolicy>
+        </data_reader>
+    </profiles>
+</dds>
