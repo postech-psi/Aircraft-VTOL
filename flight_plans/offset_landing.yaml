@@ -1,0 +1,11 @@
+name: offset_landing
+steps:
+  - takeoff: 5
+  - goto: [0, 8]
+  - hold: 2
+  - track:
+      via: [[6, 8]]
+      to: [6, 3]
+      speed_mps: 2
+  - hold: 2
+  - land

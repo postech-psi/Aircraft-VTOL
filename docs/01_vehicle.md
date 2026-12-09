@@ -1,6 +1,8 @@
 # 1. 기체
 
-기체 수치는 [`vehicle/psi_qp.yaml`](../vehicle/psi_qp.yaml) 한 곳에만 적습니다. 값마다 출처(GIVEN, DERIVED,
+아래는 2026 연말 비행의 7 kg 기준 모델입니다. 11월 19일에 받은 4.4 kg 기체의 수치는 [psi_qp_1119.yaml](../vehicle/psi_qp_1119.yaml)에 기록했습니다.
+
+기준 모델의 수치는 [`vehicle/psi_qp.yaml`](../vehicle/psi_qp.yaml)에 적습니다. 값마다 출처(GIVEN, DERIVED,
 ASSUMED, MEASURED)를 적어 두었습니다. 일부는 동체팀 자료이고 나머지는 가정이며, 실제 기체에서 측정한
 값은 아직 없습니다.
 
@@ -42,5 +44,4 @@ ASSUMED, MEASURED)를 적어 두었습니다. 일부는 동체팀 자료이고 �
 - **가정한 값**: 관성 모멘트, CG가 모터 네 개의 중심에 있다는 것, 날개의 전후 위치와 붙임각,
   푸셔의 추력(25 N)과 위치, 평판 붙임각, 항력 계수.
 
-수치가 바뀌면 `vehicle/psi_qp.yaml`만 고칩니다. 시뮬레이션 모델과 PX4에 알려 주는 모터 위치가 이
-파일에서 만들어집니다.
+기체별 YAML에서 시뮬레이션 모델과 PX4에 전달할 모터 위치를 생성합니다.

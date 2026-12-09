@@ -1,0 +1,67 @@
+# 11/19 airframe-team data. Body axes: +X forward, +Y left, +Z up.
+# Reference is the geometric centre of the fuselage. Mass and dimensions came from
+# the team. CG, inertia, motor placement, tail, and thrust maps need measurements.
+mass_kg: 4.4
+fuselage_size_m: [0.670, 0.155, 0.170]
+wing_box_center_m: [-0.050, 0.0, 0.020]
+rotor_mass_kg: 0.012         # assumed, included in the 4.4 kg total
+ixx_kgm2: 0.172056302179     # provisional fuselage/wing box inertia from reality_vtol_1119
+iyy_kgm2: 0.137245547571
+izz_kgm2: 0.292781078725
+ixz_kgm2: 0.000821198156682
+inertia_scale: 1.0
+cg_x_m: -0.0126728110599     # estimated from the same boxes, not a measured CG
+cg_y_m: 0.0
+cg_z_m: 0.00506912442396
+
+# 4 lift rotors, MN501S + 15 x 5.6 in. 8 kgf is taken as total static lift thrust.
+rotor_x_m: 0.3325            # retain the repo's provisional motor rectangle until measured
+rotor_y_m: 0.2525
+lift_thrust_max_n: 19.6133   # 8 kgf divided over four motors
+lift_moment_m: 0.030         # inherited starting assumptions for torque and dynamics
+lift_tau_up_s: 0.04
+lift_tau_down_s: 0.06
+lift_mismatch_pct: 0.0
+lift_drag_at_full_rpm: 0.159642
+lift_zero_thrust_mps: 25.0
+front_rotor_efficiency: 1.0
+rear_rotor_efficiency: 1.0
+
+pusher_thrust_max_n: 25.0    # repo baseline assumption; pusher data not supplied
+pusher_moment_m: 0.015
+pusher_x_m: -0.40
+pusher_y_m: 0.0
+pusher_z_m: 0.0
+pusher_zero_thrust_mps: 35.0
+pusher_drag_at_full_rpm: 0.02
+
+# NACA 4415, 1.310 x 0.250 m, 1.10 kg. LE 0.260 m aft of the nose.
+wing_span_m: 1.310
+wing_chord_m: 0.250
+wing_incidence_deg: 0.0
+wing_alpha0_deg: 4.15448
+wing_cla_2d: 6.28318530718
+wing_stall_deg: 18.0
+wing_cd0: 0.015
+wing_efficiency: 0.80
+wing_cm0: -0.10623902698
+wing_cp_x_m: 0.0125          # +0.075 m LE minus a quarter chord
+wing_cp_z_m: 0.020
+wing_stall_blend_deg: 8.0
+
+# The rear plate is carried over pending the updated tail geometry.
+tail_area_m2: 0.0713
+tail_arm_m: 0.62
+tail_incidence_deg: 0.0
+tail_cla: 3.5
+tail_chord_m: 0.15
+tail_cd0: 0.02
+
+side_area_m2: 0.1139         # fuselage length times height
+side_cp_x_m: 0.0
+body_forward_area_m2: 0.02635
+body_vertical_area_m2: 0.10385
+body_forward_cd: 0.6
+body_side_cd: 1.0
+body_vertical_cd: 1.0
+angular_damping_nm_per_radps: 0.02

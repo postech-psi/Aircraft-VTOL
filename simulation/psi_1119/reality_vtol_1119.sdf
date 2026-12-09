@@ -1,0 +1,698 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.10">
+  <model name="psi_reality_vtol_no_control_surfaces">
+    <pose>0 0 0.1 0 0 0</pose>
+    <link name="base_link">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.0126728110599 0 0.00506912442396 0 0 0</pose>
+        <mass>4.340</mass>
+        <inertia>
+          <ixx>0.172056302179</ixx>
+          <ixy>0</ixy>
+          <ixz>0.000821198156682</ixz>
+          <iyy>0.137245547571</iyy>
+          <iyz>0</iyz>
+          <izz>0.292781078725</izz>
+        </inertia>
+      </inertial>
+      <collision name="fuselage_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.670 0.155 0.170</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <kp>100000</kp>
+              <kd>1.0</kd>
+              <max_vel>0.1</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+          <friction>
+            <ode />
+          </friction>
+        </surface>
+      </collision>
+      <collision name="main_wing_collision">
+        <pose>-0.050 0 0.020 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.250 1.310 0.0375</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="tail_boom_collision">
+        <pose>-0.54 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.075 0.055 0.055</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="vertical_tail_collision">
+        <pose>-0.82 0 0.1562 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.035 0.3124</size>
+          </box>
+        </geometry>
+      </collision>
+      <gravity>1</gravity>
+      <velocity_decay />
+      <self_collide>0</self_collide>
+      <sensor name="imu_sensor" type="imu">
+        <pose>0.02 0 0.065 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>250</update_rate>
+        <imu>
+          <angular_velocity>
+            <x>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.0003394</stddev>
+                <dynamic_bias_stddev>3.8785e-05</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>1000</dynamic_bias_correlation_time>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.0003394</stddev>
+                <dynamic_bias_stddev>3.8785e-05</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>1000</dynamic_bias_correlation_time>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.0003394</stddev>
+                <dynamic_bias_stddev>3.8785e-05</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>1000</dynamic_bias_correlation_time>
+              </noise>
+            </z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.004</stddev>
+                <dynamic_bias_stddev>0.006</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>300</dynamic_bias_correlation_time>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.004</stddev>
+                <dynamic_bias_stddev>0.006</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>300</dynamic_bias_correlation_time>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0</mean>
+                <stddev>0.004</stddev>
+                <dynamic_bias_stddev>0.006</dynamic_bias_stddev>
+                <dynamic_bias_correlation_time>300</dynamic_bias_correlation_time>
+              </noise>
+            </z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+      <sensor name="air_pressure_sensor" type="air_pressure">
+        <pose>0.10 -0.045 0.085 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <air_pressure>
+          <pressure>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.01</stddev>
+            </noise>
+          </pressure>
+        </air_pressure>
+      </sensor>
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <pose>-0.72 0 0.285 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>100</update_rate>
+        <magnetometer>
+          <x>
+            <noise type="gaussian">
+              <stddev>0.0001</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <stddev>0.0001</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <stddev>0.0001</stddev>
+            </noise>
+          </z>
+        </magnetometer>
+      </sensor>
+      <sensor name="navsat_sensor" type="navsat">
+        <pose>-0.62 0 0.305 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+      </sensor>
+      <visual name="fuselage_updated_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.670 0.155 0.170</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.4 0.4 0.4 1</ambient>
+          <diffuse>0.4 0.4 0.4 1</diffuse>
+        </material>
+      </visual>
+      <visual name="wing_updated_visual">
+        <pose>-0.050 0 0.020 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.250 1.310 0.0375</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.4 0.4 0.4 1</ambient>
+          <diffuse>0.4 0.4 0.4 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="rotor_0">
+      <pose>0.3325 -0.2525 0.07 0 0 0</pose>
+      <inertial>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>0.00020</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.00020</iyy>
+          <iyz>0</iyz>
+          <izz>0.00039</izz>
+        </inertia>
+      </inertial>
+      <collision name="rotor_0_collision">
+        <geometry>
+          <cylinder>
+            <length>0.006</length>
+            <radius>0.1905</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="rotor_0_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.1905</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0 0 1 1.0</ambient>
+          <diffuse>0 0 1 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_0_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_0</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rotor_1">
+      <pose>-0.3325 0.2525 0.07 0 0 0</pose>
+      <inertial>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>0.00020</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.00020</iyy>
+          <iyz>0</iyz>
+          <izz>0.00039</izz>
+        </inertia>
+      </inertial>
+      <collision name="rotor_1_collision">
+        <geometry>
+          <cylinder>
+            <length>0.006</length>
+            <radius>0.1905</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="rotor_1_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.1905</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0 0 1 1.0</ambient>
+          <diffuse>0 0 1 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_1_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_1</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rotor_2">
+      <pose>0.3325 0.2525 0.07 0 0 0</pose>
+      <inertial>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>0.00020</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.00020</iyy>
+          <iyz>0</iyz>
+          <izz>0.00039</izz>
+        </inertia>
+      </inertial>
+      <collision name="rotor_2_collision">
+        <geometry>
+          <cylinder>
+            <length>0.006</length>
+            <radius>0.1905</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="rotor_2_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.1905</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0 0 1 1.0</ambient>
+          <diffuse>0 0 1 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_2_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_2</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rotor_3">
+      <pose>-0.3325 -0.2525 0.07 0 0 0</pose>
+      <inertial>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>0.00020</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.00020</iyy>
+          <iyz>0</iyz>
+          <izz>0.00039</izz>
+        </inertia>
+      </inertial>
+      <collision name="rotor_3_collision">
+        <geometry>
+          <cylinder>
+            <length>0.006</length>
+            <radius>0.1905</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="rotor_3_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.1905</radius>
+            <length>0.006</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0 0 1 1.0</ambient>
+          <diffuse>0 0 1 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_3_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_3</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rotor_puller">
+      <pose>-0.22 0 0.0 0 1.57 0</pose>
+      <inertial>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>0.00007</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.00007</iyy>
+          <iyz>0</iyz>
+          <izz>0.00013</izz>
+        </inertia>
+      </inertial>
+      <collision name="rotor_puller_collision">
+        <geometry>
+          <cylinder>
+            <length>0.006</length>
+            <radius>0.12</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="rotor_puller_visual">
+        <geometry>
+          <mesh>
+            <scale>0.8 0.8 0.8</scale>
+            <uri>model://standard_vtol/meshes/iris_prop_ccw.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0 0 1 1.0</ambient>
+          <diffuse>0 0 1 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_puller_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_puller</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_0_joint</jointName>
+      <linkName>rotor_0</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>688</maxRotVelocity>
+      <motorConstant>4.14356155354e-05</motorConstant>
+      <momentConstant>0.06</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>0</motorNumber>
+      <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_1_joint</jointName>
+      <linkName>rotor_1</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>688</maxRotVelocity>
+      <motorConstant>4.14356155354e-05</motorConstant>
+      <momentConstant>0.06</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>1</motorNumber>
+      <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_2_joint</jointName>
+      <linkName>rotor_2</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>688</maxRotVelocity>
+      <motorConstant>4.14356155354e-05</motorConstant>
+      <momentConstant>0.06</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>2</motorNumber>
+      <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_3_joint</jointName>
+      <linkName>rotor_3</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>688</maxRotVelocity>
+      <motorConstant>4.14356155354e-05</motorConstant>
+      <momentConstant>0.06</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>3</motorNumber>
+      <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_puller_joint</jointName>
+      <linkName>rotor_puller</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>3500.0</maxRotVelocity>
+      <motorConstant>3.2653061224489794e-06</motorConstant>
+      <momentConstant>0.01</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>4</motorNumber>
+      <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-advanced-lift-drag-system" name="gz::sim::systems::AdvancedLiftDrag">
+      <link_name>base_link</link_name>
+      <air_density>1.2041</air_density>
+      <area>0.3275</area>
+      <AR>5.24</AR>
+      <mac>0.25</mac>
+      <eff>0.8</eff>
+      <CL0>0.308435472356</CL0>
+      <CD0>0.015</CD0>
+      <Cem0>-0.10623902698</Cem0>
+      <CLa>4.25373268858</CLa>
+      <CYa>0</CYa>
+      <Cella>0</Cella>
+      <Cema>0</Cema>
+      <Cena>0</Cena>
+      <CLb>0</CLb>
+      <CYb>0</CYb>
+      <Cellb>0</Cellb>
+      <Cemb>0</Cemb>
+      <Cenb>0</Cenb>
+      <CDp>0</CDp>
+      <CYp>0</CYp>
+      <CLp>0</CLp>
+      <Cellp>-0.708955448097</Cellp>
+      <Cemp>0</Cemp>
+      <Cenp>0</Cenp>
+      <CDq>0</CDq>
+      <CYq>0</CYq>
+      <CLq>0</CLq>
+      <Cellq>0</Cellq>
+      <Cemq>0</Cemq>
+      <Cenq>0</Cenq>
+      <CDr>0</CDr>
+      <CYr>0</CYr>
+      <CLr>0</CLr>
+      <Cellr>0</Cellr>
+      <Cemr>0</Cemr>
+      <Cenr>0</Cenr>
+      <alpha_stall>0.314159265359</alpha_stall>
+      <Cema_stall>0</Cema_stall>
+      <cp>0.0251728110599 0 0.014930875576</cp>
+      <forward>1 0 0</forward>
+      <upward>0 0 1</upward>
+      <num_ctrl_surfaces>0</num_ctrl_surfaces>
+    </plugin>
+    <plugin filename="gz-sim-advanced-lift-drag-system" name="gz::sim::systems::AdvancedLiftDrag">
+      <link_name>base_link</link_name>
+      <air_density>1.2041</air_density>
+      <area>0.10385</area>
+      <AR>0.231343283582</AR>
+      <mac>0.670</mac>
+      <eff>0.8</eff>
+      <CL0>0</CL0>
+      <CD0>0.0761194029851</CD0>
+      <Cem0>0</Cem0>
+      <CLa>0.6</CLa>
+      <CYa>0</CYa>
+      <Cella>0</Cella>
+      <Cema>0</Cema>
+      <Cena>0</Cena>
+      <CLb>0</CLb>
+      <CYb>0</CYb>
+      <Cellb>0</Cellb>
+      <Cemb>0</Cemb>
+      <Cenb>0</Cenb>
+      <CDp>0</CDp>
+      <CYp>0</CYp>
+      <CLp>0</CLp>
+      <Cellp>0</Cellp>
+      <Cemp>0</Cemp>
+      <Cenp>0</Cenp>
+      <CDq>0</CDq>
+      <CYq>0</CYq>
+      <CLq>0</CLq>
+      <Cellq>0</Cellq>
+      <Cemq>0</Cemq>
+      <Cenq>0</Cenq>
+      <CDr>0</CDr>
+      <CYr>0</CYr>
+      <CLr>0</CLr>
+      <Cellr>0</Cellr>
+      <Cemr>0</Cemr>
+      <Cenr>0</Cenr>
+      <alpha_stall>0.436332312999</alpha_stall>
+      <Cema_stall>0</Cema_stall>
+      <cp>0.0126728110599 0 -0.00506912442396</cp>
+      <forward>1 0 0</forward>
+      <upward>0 0 1</upward>
+      <num_ctrl_surfaces>0</num_ctrl_surfaces>
+    </plugin>
+    <plugin filename="gz-sim-advanced-lift-drag-system" name="gz::sim::systems::AdvancedLiftDrag">
+      <link_name>base_link</link_name>
+      <air_density>1.2041</air_density>
+      <area>0.087472</area>
+      <AR>1.11571428571</AR>
+      <mac>0.28</mac>
+      <eff>0.8</eff>
+      <CL0>0</CL0>
+      <CD0>0.025</CD0>
+      <Cem0>0</Cem0>
+      <CLa>1.93882565188</CLa>
+      <CYa>0</CYa>
+      <Cella>0</Cella>
+      <Cema>0</Cema>
+      <Cena>0</Cena>
+      <CLb>0</CLb>
+      <CYb>0</CYb>
+      <Cellb>0</Cellb>
+      <Cemb>0</Cemb>
+      <Cenb>0</Cenb>
+      <CDp>0</CDp>
+      <CYp>0</CYp>
+      <CLp>0</CLp>
+      <Cellp>0</Cellp>
+      <Cemp>0</Cemp>
+      <Cenp>0</Cenp>
+      <CDq>0</CDq>
+      <CYq>0</CYq>
+      <CLq>0</CLq>
+      <Cellq>0</Cellq>
+      <Cemq>0</Cemq>
+      <Cenq>0</Cenq>
+      <CDr>0</CDr>
+      <CYr>0</CYr>
+      <CLr>0</CLr>
+      <Cellr>0</Cellr>
+      <Cemr>0</Cemr>
+      <Cenr>0</Cenr>
+      <alpha_stall>0.349065850399</alpha_stall>
+      <Cema_stall>0</Cema_stall>
+      <cp>-0.73732718894 0 0.151130875576</cp>
+      <forward>1 0 0</forward>
+      <upward>0 1 0</upward>
+      <num_ctrl_surfaces>0</num_ctrl_surfaces>
+    </plugin>
+    <plugin filename="gz-sim-advanced-lift-drag-system" name="gz::sim::systems::AdvancedLiftDrag">
+      <link_name>base_link</link_name>
+      <air_density>1.2041</air_density>
+      <area>0.059125</area>
+      <AR>0.0511627906977</AR>
+      <mac>1.075</mac>
+      <eff>0.8</eff>
+      <CL0>0</CL0>
+      <CD0>0.0409302325581</CD0>
+      <Cem0>0</Cem0>
+      <CLa>0</CLa>
+      <CYa>0</CYa>
+      <Cella>0</Cella>
+      <Cema>0</Cema>
+      <Cena>0</Cena>
+      <CLb>0</CLb>
+      <CYb>0</CYb>
+      <Cellb>0</Cellb>
+      <Cemb>0</Cemb>
+      <Cenb>0</Cenb>
+      <CDp>0</CDp>
+      <CYp>0</CYp>
+      <CLp>0</CLp>
+      <Cellp>0</Cellp>
+      <Cemp>0</Cemp>
+      <Cenp>0</Cenp>
+      <CDq>0</CDq>
+      <CYq>0</CYq>
+      <CLq>0</CLq>
+      <Cellq>0</Cellq>
+      <Cemq>0</Cemq>
+      <Cenq>0</Cenq>
+      <CDr>0</CDr>
+      <CYr>0</CYr>
+      <CLr>0</CLr>
+      <Cellr>0</Cellr>
+      <Cemr>0</Cemr>
+      <Cenr>0</Cenr>
+      <alpha_stall>0.436332312999</alpha_stall>
+      <Cema_stall>0</Cema_stall>
+      <cp>-0.52732718894 0 -0.00506912442396</cp>
+      <forward>1 0 0</forward>
+      <upward>0 0 1</upward>
+      <num_ctrl_surfaces>0</num_ctrl_surfaces>
+    </plugin>
+    <static>0</static>
+  </model>
+</sdf>

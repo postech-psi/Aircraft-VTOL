@@ -66,6 +66,19 @@ def _wrap_deg(a):
     return (a + 180.0) % 360.0 - 180.0
 
 
+def _cross_track(points, path):
+    start = np.asarray(path[:-1])
+    segments = np.diff(path, axis=0)
+    squared_lengths = np.sum(segments**2, axis=1)
+    errors = np.empty(len(points))
+    for first in range(0, len(points), 1024):
+        section = slice(first, first + 1024)
+        delta = points[section, None, :] - start
+        fraction = np.clip(np.sum(delta * segments, axis=2) / squared_lengths, 0, 1)
+        errors[section] = np.linalg.norm(delta - fraction[:, :, None] * segments, axis=2).min(axis=1)
+    return errors
+
+
 def _data_gap(data, span):
     t = data["timestamp"][_window(data, span)] * 1e-6
     # uORB can be logged twice at the same simulator tick. Repeated timestamps
@@ -152,9 +165,12 @@ def compute(ulog_path, flight):
                 out["fwd_yaw_err_max_deg"] = float(np.abs(_wrap_deg(yaw[m] - yaw_sp)).max())
         m = _window(pos, forward)
         if m.any():
-            # distance to the left or right of the line flown, from home along the first heading
-            dn, de = pos["x"][m] - flight["home"][0], pos["y"][m] - flight["home"][1]
-            cross = -dn * math.sin(flight["yaw0"]) + de * math.cos(flight["yaw0"])
+            points = np.column_stack((pos["x"][m], pos["y"][m]))
+            if "planned_track_ne_m" in flight:
+                cross = _cross_track(points, flight["planned_track_ne_m"])
+            else:
+                dn, de = (points - flight["home"][:2]).T
+                cross = -dn * math.sin(flight["yaw0"]) + de * math.cos(flight["yaw0"])
             out["cross_track_max_m"] = float(np.abs(cross).max())
         m = _window(mot, forward)
         if m.any():
@@ -185,7 +201,8 @@ def compute(ulog_path, flight):
             ground = np.hypot(pos["vx"][m], pos["vy"][m])
             out["cruise_speed_mps"] = float(ground.mean())
             along = pos["vx"][m] * math.cos(flight["yaw0"]) + pos["vy"][m] * math.sin(flight["yaw0"])
-            out["cruise_speed_err_mps"] = float(np.abs(along - flight["cruise_mps"]).max())
+            tracked_speed = ground if "planned_track_ne_m" in flight else along
+            out["cruise_speed_err_mps"] = float(np.abs(tracked_speed - flight["cruise_mps"]).max())
         m = _window(att, late)
         if m.any():
             out["cruise_pitch_deg"] = float(pitch[m].mean())

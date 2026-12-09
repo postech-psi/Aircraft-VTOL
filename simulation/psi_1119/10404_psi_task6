@@ -1,0 +1,42 @@
+#!/bin/sh
+# PSI 4.4 kg simulated airframe. Inherit the stock Standard VTOL rotor order and controllers.
+# shellcheck source=/dev/null
+. "${R}etc/init.d-posix/airframes/4004_gz_standard_vtol"
+
+param set-default CA_SV_CS_COUNT 0
+param set-default CA_ROTOR0_PX 0.3325
+param set-default CA_ROTOR0_PY 0.2525
+param set-default CA_ROTOR1_PX -0.3325
+param set-default CA_ROTOR1_PY -0.2525
+param set-default CA_ROTOR2_PX 0.3325
+param set-default CA_ROTOR2_PY -0.2525
+param set-default CA_ROTOR3_PX -0.3325
+param set-default CA_ROTOR3_PY 0.2525
+param set-default SIM_GZ_EC_MAX1 688
+param set-default SIM_GZ_EC_MAX2 688
+param set-default SIM_GZ_EC_MAX3 688
+param set-default SIM_GZ_EC_MAX4 688
+param set-default THR_MDL_FAC 1
+param set-default MPC_THR_HOVER 0.55
+param set-default VT_PITCH_MIN 0
+
+if [ -n "${PSI_TRANSITION_PARAMS:-}" ]; then
+    param set-default VT_FW_LIFT 0.36
+    while read -r param_name param_value; do
+        param set-default "$param_name" "$param_value"
+    done < "$PSI_TRANSITION_PARAMS"
+fi
+param set-default VT_B_TRANS_DUR 18
+param set-default MPC_XY_CRUISE 2
+param set-default MPC_XY_VEL_MAX 4
+param set-default FW_THR_TRIM 0.13
+param set-default FW_THR_MAX 0.21
+param set-default FW_R_LIM 44
+param set-default FW_T_SPDWEIGHT 2
+param set-default FW_T_TAS_TC 3
+
+# The 11/19 Gazebo world provides low-noise pressure and already timestamped GPS.
+param set-default EKF2_HGT_REF 0
+param set-default EKF2_BARO_NOISE 0.1
+param set-default EKF2_GPS_DELAY 0
+param set-default UXRCE_DDS_SYNCT 0

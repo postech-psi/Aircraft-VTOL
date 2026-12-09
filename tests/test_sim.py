@@ -39,6 +39,15 @@ def test_px4_is_told_the_nominal_geometry_in_its_own_axes():
     assert params["CA_ROTOR2_KM"] == -NOMINAL["lift_moment_m"]
 
 
+def test_1119_model_keeps_the_specified_mass_and_wing():
+    cfg = config.load(vehicle="psi_qp_1119")
+    model = ET.fromstring(gz_model.model_sdf(cfg["nominal"])).find("model")
+    assert sum(float(m.text) for m in model.findall("link/inertial/mass")) == pytest.approx(4.4)
+    assert gz_model.derived(cfg["nominal"])["wing_area_m2"] == pytest.approx(0.3275)
+    assert gz_model.px4_params(cfg) == gz_model.px4_params(CFG)
+    assert all(cfg["nominal"][key] == value for key, value in config.profile().items())
+
+
 def test_wind_is_written_into_the_world():
     stock = "<world><real_time_factor>1.0</real_time_factor>\n    <spherical_coordinates/>"
     stock = stock.replace("<spherical_coordinates/>", "<spherical_coordinates>")

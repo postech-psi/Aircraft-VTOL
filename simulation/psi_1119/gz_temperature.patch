@@ -1,0 +1,13 @@
+diff --git a/src/modules/simulation/gz_bridge/GZBridge.hpp b/src/modules/simulation/gz_bridge/GZBridge.hpp
+index 6d2e2670a1..68077d7829 100644
+--- a/src/modules/simulation/gz_bridge/GZBridge.hpp
++++ b/src/modules/simulation/gz_bridge/GZBridge.hpp
+@@ -152,7 +152,7 @@ private:
+ 	const std::string _model_sim;
+ 	const std::string _model_pose;
+ 
+-	float _temperature{288.15};  // 15 degrees
++	float _temperature{15.f};  // sensor_baro temperature is in degrees Celsius
+ 
+ 	gz::transport::Node _node;
+ };

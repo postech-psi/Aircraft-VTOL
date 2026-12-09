@@ -15,7 +15,8 @@ def fly(profile, pos=HOME, t=100.0, disarm_below_m=0.2):
     """Follow the setpoints perfectly. Returns the time history of (t, phase, setpoint, pos)."""
     pos, vel, history = list(pos), [0.0, 0.0, 0.0], []
     armed = True
-    while not profile.done and t < 400.0:
+    until = t + 450.0
+    while not profile.done and t < until:
         phase = profile.phase
         sp = profile.update(t, tuple(pos), tuple(vel), armed)
         history.append((t, phase, sp, tuple(pos)))
@@ -120,3 +121,24 @@ def test_heading_into_wind_turns_no_faster_than_the_turn_rate():
     for (t0, y0), (t1, y1) in zip(yaws, yaws[1:]):
         assert abs(y1 - y0) <= math.radians(20.0) * 0.1 + 1e-9
     assert max(y for _, y in yaws) > math.radians(30)           # the nose did turn into the wind
+
+
+def test_triangle_flies_both_gates_and_lands_at_origin():
+    profile = Profile(config.profile("2026_task6_mc_200"), HOME, YAW0)
+    fly(profile)
+    assert profile.done
+    first, second = profile.waypoint_hits
+    assert [first["name"], second["name"]] == ["WP1", "WP2"]
+    assert first["time_s"] < second["time_s"] < profile.times["decel"][0]
+    assert first["distance_xy_m"] <= profile.corner.gate_radius
+    assert second["distance_xy_m"] <= profile.corner.gate_radius
+    assert profile.hold == HOME
+    assert tuple(profile.corner.track[0]) == tuple(profile.corner.track[-1]) == HOME[:2]
+    right, left = profile.corner.waypoints
+    assert all(math.isclose(math.dist(a, b), 200.0) for a, b in zip((HOME[:2], right, left), (right, left, HOME[:2])))
+
+
+def test_corner_does_not_count_wp2_before_wp1():
+    profile = Profile(config.profile("2026_task6_mc_200"), HOME, 0, phases=("cruise", "decel"))
+    profile.update(100.0, (*profile.corner.waypoints[1], profile.z_fly), (0.0, 0.0, 0.0))
+    assert not profile.waypoint_hits and profile.phase == "cruise"

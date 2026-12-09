@@ -1,0 +1,9 @@
+# Fixed-wing settings of the 4.4 kg PSI 11/19 simulation airframe.
+VT_ARSP_TRANS: 11.9    # Front-transition completion threshold, CAS in m/s
+FW_AIRSPD_TRIM: 12.0   # Cruise target, CAS in m/s
+VT_ARSP_BLEND: 10.0    # Start blending above this CAS after the minimum time
+FW_AIRSPD_MIN: 11.5
+FW_AIRSPD_MAX: 12.6
+VT_TRANS_MIN_TM: 4.0   # Nominal minimum time, seconds
+VT_F_TRANS_THR: 0.32   # Normalized front-transition throttle target
+VT_PSHER_SLEW: 0.08    # Normalized throttle increase per second

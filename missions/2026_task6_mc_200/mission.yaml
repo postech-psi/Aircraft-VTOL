@@ -1,0 +1,15 @@
+# Task 6 triangle at walking-to-running speed in multicopter mode.
+vehicle: psi_qp_1119
+
+profile:
+  alt_m: 20.0
+  cruise_mps: 3.0
+  accel_mps2: 1.0
+  cruise_s: 15.0
+  hover_s: 6.0
+  heading_into_wind: 0
+  corner:
+    # North and East coordinates in metres, relative to takeoff.
+    waypoints_ne_m: [[173.2050807569, 100.0], [173.2050807569, -100.0]]
+    turn_radius_m: 35.0
+    waypoint_radius_m: 3.0

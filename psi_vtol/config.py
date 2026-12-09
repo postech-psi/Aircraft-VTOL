@@ -28,16 +28,16 @@ def profile(mission=DEFAULT_MISSION):
     return _read(REPO / "missions" / mission / "mission.yaml")["profile"]
 
 
-def load(mission=DEFAULT_MISSION):
-    """Everything the simulation needs. mission: name of a folder under missions/."""
+def load(mission=DEFAULT_MISSION, vehicle=None):
+    """Read the selected mission and its vehicle, optionally replacing only the vehicle."""
     folder = REPO / "missions" / mission
     flight = _read(folder / "mission.yaml")
     study = _read(folder / "study.yaml")
     px4 = _read(REPO / "px4" / "params.yaml")
-    vehicle = _read(REPO / "vehicle" / f"{flight['vehicle']}.yaml")
+    airframe = _read(REPO / "vehicle" / f"{vehicle or flight['vehicle']}.yaml")
     return {
         # every value of one simulation case; any of them can be overridden or swept
-        "nominal": {**vehicle, **study["environment"], **flight["profile"]},
+        "nominal": {**airframe, **study["environment"], **flight["profile"]},
         "sweep": study["sweep"],
         "px4_params": {**px4["concept"], **px4["per_vehicle"], **px4["sim_only"]},
         "sim": {

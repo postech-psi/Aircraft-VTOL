@@ -51,7 +51,10 @@ class PathNode(SetpointSource):
         elif self.flight.overdue(self.t):
             self.fail(f"timeout in {phase}")
         else:
+            passed = len(self.flight.waypoint_hits)
             self.send(self.flight.update(self.t, self.pos, self.vel))
+            for hit in self.flight.waypoint_hits[passed:]:
+                self.get_logger().info(f"PATH: {hit['name']} passed at {hit['distance_xy_m']:.2f} m")
             if self.flight.phase != phase:
                 self.get_logger().info(f"PATH: {phase} -> {self.flight.phase}")
             if self.flight.done:

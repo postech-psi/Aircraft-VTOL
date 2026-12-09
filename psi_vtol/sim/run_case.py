@@ -181,6 +181,10 @@ def fly(p, params, instance, wall_limit_s=420.0):
         # With heading_into_wind the true mean wind is used; the vehicle will need an estimate.
         flight = Profile(p, home, yaw0, wind_ne(p, yaw0))
         result["phases"] = flight.times
+        if flight.corner:
+            result["waypoints_ne_m"] = flight.corner.waypoints.tolist()
+            result["waypoint_hits"] = flight.waypoint_hits
+            result["planned_track_ne_m"] = flight.corner.track.tolist()
 
         # --- arm and take off: PX4 wants the setpoint stream before it accepts offboard -------
         link.setpoint = flight.takeoff_setpoint()
@@ -375,6 +379,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--mission", default=config.DEFAULT_MISSION,
                         help="folder under missions/")
+    parser.add_argument("--vehicle", help="vehicle under vehicle/ to use with the selected mission")
     parser.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
                         help="override one vehicle value; may be repeated")
     parser.add_argument("--px4", action="append", default=[], metavar="NAME=VALUE",
@@ -385,7 +390,7 @@ def main():
     parser.add_argument("--json", help="also write the record to this file")
     args = parser.parse_args()
 
-    cfg = config.load(args.mission)
+    cfg = config.load(args.mission, vehicle=args.vehicle)
     cfg["px4_params"].update({k: float(v) for k, v in (item.split("=", 1) for item in args.px4)})
     overrides = {k: float(v) for k, v in (item.split("=", 1) for item in args.set)}
     record = run(cfg, overrides, args.case, args.instance)

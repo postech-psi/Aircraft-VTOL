@@ -1,0 +1,145 @@
+diff --git a/src/modules/control_allocator/ActuatorEffectiveness/ActuatorEffectivenessStandardVTOL.cpp b/src/modules/control_allocator/ActuatorEffectiveness/ActuatorEffectivenessStandardVTOL.cpp
+index 79853c7518..ca127bee87 100644
+--- a/src/modules/control_allocator/ActuatorEffectiveness/ActuatorEffectivenessStandardVTOL.cpp
++++ b/src/modules/control_allocator/ActuatorEffectiveness/ActuatorEffectivenessStandardVTOL.cpp
+@@ -104,7 +104,11 @@ void ActuatorEffectivenessStandardVTOL::setFlightPhase(const FlightPhase &flight
+ 	// update stopped motors
+ 	switch (flight_phase) {
+ 	case FlightPhase::FORWARD_FLIGHT:
+-		_stopped_motors_mask |= _upwards_motors_mask;
++		if (_param_vt_fw_lift.get() <= 0.f) {
++			_stopped_motors_mask |= _upwards_motors_mask;
++		} else {
++			_stopped_motors_mask &= ~_upwards_motors_mask;
++		}
+ 		break;
+ 
+ 	case FlightPhase::HOVER_FLIGHT:
+diff --git a/src/modules/control_allocator/ActuatorEffectiveness/ActuatorEffectivenessStandardVTOL.hpp b/src/modules/control_allocator/ActuatorEffectiveness/ActuatorEffectivenessStandardVTOL.hpp
+index 0e5d1bfa44..92b4affde2 100644
+--- a/src/modules/control_allocator/ActuatorEffectiveness/ActuatorEffectivenessStandardVTOL.hpp
++++ b/src/modules/control_allocator/ActuatorEffectiveness/ActuatorEffectivenessStandardVTOL.hpp
+@@ -92,4 +92,6 @@ private:
+ 
+ 	uORB::Subscription _flaps_setpoint_sub{ORB_ID(flaps_setpoint)};
+ 	uORB::Subscription _spoilers_setpoint_sub{ORB_ID(spoilers_setpoint)};
++
++	DEFINE_PARAMETERS((ParamFloat<px4::params::VT_FW_LIFT>) _param_vt_fw_lift)
+ };
+diff --git a/src/modules/flight_mode_manager/FlightModeManager.cpp b/src/modules/flight_mode_manager/FlightModeManager.cpp
+index 3d70726073..1219d66f10 100644
+--- a/src/modules/flight_mode_manager/FlightModeManager.cpp
++++ b/src/modules/flight_mode_manager/FlightModeManager.cpp
+@@ -144,7 +144,13 @@ void FlightModeManager::start_flight_task()
+ 	}
+ 
+ 	// Only run transition flight task if altitude control is enabled (e.g. in Altitdue, Position, Auto flight mode)
+-	if (_vehicle_status_sub.get().in_transition_mode && _vehicle_control_mode_sub.get().flag_control_altitude_enabled) {
++	const auto &control = _vehicle_control_mode_sub.get();
++	// The Offboard path already supplies position during a surfaceless transition.
++	// FlightTaskTransition would overwrite that same uORB topic with NaN positions.
++	const bool offboard_path = control.flag_control_offboard_enabled && control.flag_control_position_enabled
++				   && _param_vt_fw_lift.get() > 0.f;
++
++	if (_vehicle_status_sub.get().in_transition_mode && control.flag_control_altitude_enabled && !offboard_path) {
+ 		switchTask(FlightTaskIndex::Transition);
+ 		return;
+ 	}
+diff --git a/src/modules/flight_mode_manager/FlightModeManager.hpp b/src/modules/flight_mode_manager/FlightModeManager.hpp
+index d066b58294..d116173661 100644
+--- a/src/modules/flight_mode_manager/FlightModeManager.hpp
++++ b/src/modules/flight_mode_manager/FlightModeManager.hpp
+@@ -154,6 +154,7 @@ private:
+ 	uORB::Publication<vehicle_constraints_s> _vehicle_constraints_pub{ORB_ID(vehicle_constraints)};
+ 
+ 	DEFINE_PARAMETERS(
++		(ParamFloat<px4::params::VT_FW_LIFT>) _param_vt_fw_lift,
+ 		(ParamInt<px4::params::MPC_POS_MODE>) _param_mpc_pos_mode
+ 	);
+ };
+diff --git a/src/modules/mc_rate_control/MulticopterRateControl.cpp b/src/modules/mc_rate_control/MulticopterRateControl.cpp
+index e8a371d1e2..d7c87ac07d 100644
+--- a/src/modules/mc_rate_control/MulticopterRateControl.cpp
++++ b/src/modules/mc_rate_control/MulticopterRateControl.cpp
+@@ -187,7 +187,10 @@ MulticopterRateControl::Run()
+ 		if (_vehicle_control_mode.flag_control_rates_enabled) {
+ 
+ 			// reset integral if disarmed
+-			if (!_vehicle_control_mode.flag_armed || _vehicle_status.vehicle_type != vehicle_status_s::VEHICLE_TYPE_ROTARY_WING) {
++			const bool rotor_control = _vehicle_status.vehicle_type == vehicle_status_s::VEHICLE_TYPE_ROTARY_WING
++						   || (_vehicle_status.is_vtol && _param_vt_fw_lift.get() > 0.f);
++
++			if (!_vehicle_control_mode.flag_armed || !rotor_control) {
+ 				_rate_control.resetIntegral();
+ 			}
+ 
+diff --git a/src/modules/mc_rate_control/MulticopterRateControl.hpp b/src/modules/mc_rate_control/MulticopterRateControl.hpp
+index 0f402c12c3..0fd4377e99 100644
+--- a/src/modules/mc_rate_control/MulticopterRateControl.hpp
++++ b/src/modules/mc_rate_control/MulticopterRateControl.hpp
+@@ -130,6 +130,7 @@ private:
+ 	float _control_energy[4] {};
+ 
+ 	DEFINE_PARAMETERS(
++		(ParamFloat<px4::params::VT_FW_LIFT>) _param_vt_fw_lift,
+ 		(ParamFloat<px4::params::MC_ROLLRATE_P>) _param_mc_rollrate_p,
+ 		(ParamFloat<px4::params::MC_ROLLRATE_I>) _param_mc_rollrate_i,
+ 		(ParamFloat<px4::params::MC_RR_INT_LIM>) _param_mc_rr_int_lim,
+diff --git a/src/modules/vtol_att_control/standard.cpp b/src/modules/vtol_att_control/standard.cpp
+index 84606aad43..9a44791bdf 100644
+--- a/src/modules/vtol_att_control/standard.cpp
++++ b/src/modules/vtol_att_control/standard.cpp
+@@ -347,6 +347,20 @@ void Standard::fill_actuator_outputs()
+ 		_thrust_setpoint_0->xyz[0] = _vehicle_thrust_setpoint_virtual_fw->xyz[0];
+ 		break;
+ 	}
++	// With no control surfaces the existing MC rate loop actuates the FW rate demand.
++	if (_param_vt_fw_lift.get() > 0.f && _vtol_mode != vtol_mode::MC_MODE) {
++		for (int i = 0; i < 3; ++i) {
++			_torque_setpoint_0->xyz[i] = _vehicle_torque_setpoint_virtual_mc->xyz[i];
++			_torque_setpoint_1->xyz[i] = 0.f;
++		}
++
++		const float trim = _param_vt_fw_lift.get();
++		// Banking tilts wing and rotor lift together. Replace the lost vertical
++		// component using the existing hover thrust estimate and measured tilt.
++		const float vertical_fraction = math::constrain(Quatf(_v_att->q).dcm_z()(2), 0.1f, 1.f);
++		const float lift = math::min(1.f, trim + _param_mpc_thr_hover.get() * (1.f / vertical_fraction - 1.f));
++		_thrust_setpoint_0->xyz[2] -= lift * (1.f - _mc_throttle_weight);
++	}
+ }
+ 
+ void
+diff --git a/src/modules/vtol_att_control/standard.h b/src/modules/vtol_att_control/standard.h
+index 6136f87207..110348c6e8 100644
+--- a/src/modules/vtol_att_control/standard.h
++++ b/src/modules/vtol_att_control/standard.h
+@@ -81,6 +81,8 @@ private:
+ 	void parameters_update() override;
+ 
+ 	DEFINE_PARAMETERS_CUSTOM_PARENT(VtolType,
++					(ParamFloat<px4::params::MPC_THR_HOVER>) _param_mpc_thr_hover,
++					(ParamFloat<px4::params::VT_FW_LIFT>) _param_vt_fw_lift,
+ 					(ParamFloat<px4::params::VT_PSHER_SLEW>) _param_vt_psher_slew,
+ 					(ParamFloat<px4::params::VT_B_TRANS_RAMP>) _param_vt_b_trans_ramp,
+ 					(ParamFloat<px4::params::FW_PSP_OFF>) _param_fw_psp_off
+diff --git a/src/modules/vtol_att_control/vtol_att_control_params.c b/src/modules/vtol_att_control/vtol_att_control_params.c
+index 3bcb56e498..6da89db13b 100644
+--- a/src/modules/vtol_att_control/vtol_att_control_params.c
++++ b/src/modules/vtol_att_control/vtol_att_control_params.c
+@@ -391,3 +391,15 @@ PARAM_DEFINE_FLOAT(VT_LND_PITCH_MIN, -5.0f);
+  * @group VTOL Attitude Control
+  */
+ PARAM_DEFINE_FLOAT(VT_SPOILER_MC_LD, 0.f);
++
++/**
++ * Level-flight lift rotor thrust for a surfaceless Standard VTOL
++ *
++ * A positive trim keeps the lift rotors allocated for attitude torque in
++ * forward flight. Zero uses the normal control surfaces and motor shutdown.
++ *
++ * @min 0.0
++ * @max 1.0
++ * @group VTOL Attitude Control
++ */
++PARAM_DEFINE_FLOAT(VT_FW_LIFT, 0.f);

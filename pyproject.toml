@@ -19,7 +19,11 @@ dependencies = [
 dev = ["pytest", "pyflakes"]
 
 [tool.setuptools.packages.find]
-include = ["psi_vtol*"]
+include = ["psi_vtol*", "task6_minimal"]
+
+[tool.setuptools.package-data]
+psi_vtol = ["airframes/*.yaml"]
+task6_minimal = ["config.yaml", "flight.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

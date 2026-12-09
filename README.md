@@ -1,12 +1,28 @@
 # Aircraft-VTOL
 
-PSI VTOL 기체의 제어 설계, 시뮬레이션, 탑재 소프트웨어입니다. 지금 담긴 것은 2026 연말 비행입니다.
-리프트 로터 4개와 푸셔 1개로, 이륙부터 착륙까지 멀티콥터로 비행합니다. 조종면이 없으므로 고정익
-천이는 하지 않습니다.
+PSI VTOL 기체의 제어 설계, 시뮬레이션, 탑재 소프트웨어입니다. 기체에는 리프트 로터 4개와 푸셔 1개가 있습니다.
+기존 Docker 구성의 기본 임무는 2026 연말 비행이며, 이륙부터 착륙까지 멀티콥터 모드를 사용합니다.
 
 실제 비행은 하지 않았습니다. 현재 `aeroprop-v2`는 공력·추진 모델과 판정을 개선한 버전입니다.
 2026-10-13 Docker에서 PX4/Gazebo 및 플러그인을 빌드하고 nominal 임무의 통과를 확인했습니다.
 시험 수치·실패 case와 해석 범위는 [새 실행 보고서](missions/2026_year_end/revised_simulation_report.md)에 있습니다.
+
+비행 동작을 YAML로 조합하는 공통 실행기는 `psi_vtol/flight/`에 있습니다. 호버, 이동, 웨이포인트 추종, 전진·역천이와 착륙을 원하는 순서로 배치할 수 있습니다. 아래 명령은 두 곳에서 호버한 뒤 이륙점과 다른 위치에 착륙하는 시뮬레이션입니다. [비행 계획 작성과 실행](flight_plans/README.md)
+
+```powershell
+wsl -d Ubuntu-24.04 -- bash simulation/run_flight.sh flight_plans/offset_landing.yaml
+```
+
+Task 6의 기본 시험은 4.4 kg 기체가 100 × 80 m 구역 중앙에서 이륙해 멀티콥터 모드로 웨이포인트를 3 m/s로 따라가는 비행입니다. 설정 파일에 웨이포인트를 원하는 순서로 추가할 수 있습니다. 호버, 10 m 왕복, 고정익 천이는 각각 따로 실행할 수 있습니다. [Task 6 실행 방법과 비행 결과](task6_minimal/README.md)
+
+## 11월 19일 기체로 기존 미션 실행
+
+`--vehicle psi_qp_1119`를 지정하면 연말 비행의 경로·속도·PX4 설정에 4.4 kg 기체 모델을 사용합니다.
+
+```bash
+bash simulation/docker_run.sh python3 -m psi_vtol.sim.run_case \
+  --mission 2026_year_end --vehicle psi_qp_1119 --case year_end_1119
+```
 
 ## 읽는 순서
 
@@ -27,6 +43,8 @@ PSI VTOL 기체의 제어 설계, 시뮬레이션, 탑재 소프트웨어입니�
 | `vehicle/` | 기체 수치. 기체마다 파일 하나 |
 | `px4/` | PX4 버전(v1.17.0)과 파라미터 |
 | `missions/` | 임무마다 폴더 하나: 비행 프로파일, 시뮬레이션 범위, 결과 보고서와 그림 |
+| `flight_plans/` | 공통 실행기가 읽는 비행 계획의 예제와 작성 방법 |
+| `psi_vtol/flight/` | YAML 계획, 비행 상태 실행기, 경로 추종, ROS 2 통신과 로그 평가 |
 | `psi_vtol/` | Python 코드. 임무 프로파일(`profile.py`)과 시뮬레이션(`sim/`). ROS에 의존하지 않음 |
 | `simulation/gazebo/` | all-angle 공력·추진 손실 C++ 플러그인과 빌드 설정 |
 | `ros2/ws/src/vtol_mission/` | Companion computer에서 도는 ROS 2 미션 노드 |
